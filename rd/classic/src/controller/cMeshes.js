@@ -171,8 +171,8 @@ Ext.define('Rd.controller.cMeshes', {
                 click:  me.btnDataNext
             },
 
-			//Known nodes
-			'gridNodeLists #reload': {
+	        //Known nodes
+	        'gridNodeLists #reload': {
                 click:      me.gridNodeListsReload
             },
             'gridNodeLists #reload menuitem[group=refresh]'   : {

@@ -124,13 +124,13 @@ Ext.define('Rd.controller.cMeshViews', {
 			'winMeshAddNodeAction #save' : {
 				click	: me.commitExecute
 			},
-			'pnlMeshView gridMeshViewNodeActions #reload' : {
+			'gridMeshViewNodeActions #reload' : {
 				click	: me.reloadNodeActions
 			},
-			'pnlMeshView gridMeshViewNodeActions #add' : {
+			'gridMeshViewNodeActions #add' : {
 				click	: me.addNodeActions
 			},
-			'pnlMeshView gridMeshViewNodeActions #delete' : {
+			'gridMeshViewNodeActions #delete' : {
 				click	: me.deleteNodeActions
 			},
 			'pnlMeshView gridMeshViewNodeActions' : {
