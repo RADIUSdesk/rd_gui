@@ -652,3 +652,35 @@ a.rd-link { cursor:pointer; }
 .rd-wrap .x-body-el { white-space:normal !important; line-height:1.45; padding-top:6px; padding-bottom:6px; }
 .rd-impdetail ul { margin:6px 0 14px; padding-left:18px; }
 .rd-impdetail pre { background:var(--surface-2); padding:10px; border-radius:8px; font-size:12px; white-space:pre-wrap; word-break:break-all; margin:6px 0 0; }
+
+/* ---- RADIUS → Profiles ---- */
+.rd-pcomps { display:flex; gap:6px; flex-wrap:nowrap; overflow:hidden; align-items:center; }
+.rd-pcomps .rd-tag { display:inline-flex; align-items:center; gap:6px; max-width:220px; overflow:hidden; text-overflow:ellipsis; }
+.rd-prio { font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:0 6px; line-height:16px; }
+.rd-tag.rd-more { color:var(--fg-3); }
+.rd-modebar { gap:12px; padding:10px 20px; border-bottom:1px solid var(--line); background:var(--surface-2); }
+.rd-modebar .rd-hint { margin:0; }
+.rd-drawer .rd-modebar .x-body-el { background:transparent; }
+.rd-profile .rd-field.x-readonly .x-input-el { color:var(--fg-3); }
+.rd-profile .rd-field.x-readonly .x-input-wrap-el { background:var(--surface-2); }
+.rd-segfield { margin:0 0 12px; }
+.rd-segfield .rd-lbl { margin-bottom:6px; }
+.rd-seg.rd-days .x-button { padding:0 8px; }
+.rd-subbox { margin:10px 0 6px 12px; padding:2px 0 2px 14px; border-left:2px solid var(--line); }
+.rd-subbox .rd-switch { margin-top:10px; }
+.rd-subbox .rd-form2, .rd-subbox .rd-form3 { margin-bottom:12px; }
+.rd-amount { margin-bottom:12px; }
+.rd-note, .rd-note .x-innerhtml { font-size:12.5px; color:var(--warn); }
+.rd-note { background:var(--warn-soft); border-radius:var(--r-sm); padding:8px 12px; margin:6px 0 12px; }
+.rd-note.warn { margin-top:12px; }
+.rd-warnhint, .rd-warnhint .x-innerhtml { color:var(--warn); }
+.rd-slot { padding:12px 0 4px; border-bottom:1px solid var(--line); }
+.rd-slot:last-child { border-bottom:0; }
+.rd-rules .rd-rule { padding:12px 14px 2px; border:1px solid var(--line); border-radius:var(--r-md); margin:0 0 12px; background:var(--surface); }
+.rd-rule .rd-form2 { margin:12px 0; }
+.rd-rule .rd-form2 .rd-form2 { margin:0; }
+.rd-rule .rd-rule-del { margin:0 0 4px 8px; }
+.rd-rules.x-disabled { opacity:.5; }
+.rd-ctable { width:100%; border-collapse:collapse; font-size:13px; }
+.rd-ctable th { text-align:left; font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--fg-3); padding:6px 8px; border-bottom:1px solid var(--line); }
+.rd-ctable td { padding:8px; border-bottom:1px solid var(--line); color:var(--fg); }

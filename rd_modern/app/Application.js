@@ -13,6 +13,9 @@
  *   #activity                       Activity monitor (sessions) in the current cloud
  *   #cloud/:cloudId/activity        Activity monitor in a given cloud
  *   #cloud/:cloudId/activity/auth   its Authentication data page
+ *   #profiles                       RADIUS profiles in the current cloud
+ *   #cloud/:cloudId/profiles        RADIUS profiles in a given cloud
+ *   #cloud/:cloudId/profiles/:id    ... with that profile's editor drawer open
  *   #settings                       your own settings (drawer over the current page)
  *
  * Every route except #login is guarded: without a valid token the app remembers the
@@ -82,6 +85,7 @@ Ext.define('Rd.Application', {
         'cLogin',
         'cPermanentUsers',
         'cVouchers',
+        'cProfiles',
         'cActivityMonitor',
         'cAuthData',
         'cImportFailures',

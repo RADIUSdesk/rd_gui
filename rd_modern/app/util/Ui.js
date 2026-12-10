@@ -159,6 +159,8 @@ Ext.define('Rd.util.Ui', {
             el.setAttribute('role', 'status');
             document.body.appendChild(el);
         }
+        // Backend messages sometimes carry <br> (e.g. 'Could not update item<br> The name ...')
+        msg = String(msg === null || msg === undefined ? '' : msg).replace(/\s*<br\s*\/?>\s*/gi, ': ');
         el.innerHTML = '<span>' + this.esc(msg) + '</span>' + (undo ? '<button type="button">Undo</button>' : '');
         el.classList.add('on');
         clearTimeout(this.toastTimer);
