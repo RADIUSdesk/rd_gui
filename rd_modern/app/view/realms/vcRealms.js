@@ -28,7 +28,7 @@ Ext.define('Rd.view.realms.vcRealms', {
         logo        : { place: 'bulk', text: 'Edit logo',   icon: 'fa-camera',    todo: true },
         vlans       : { place: 'bulk', text: 'VLANs',       icon: 'fa-tag',       fn: 'onVlans', single: true },
         pmks        : { place: 'bulk', text: 'PMKs',        icon: 'fa-lock',      fn: 'onPmks', single: true },
-        passpoint   : { place: 'bulk', text: 'Passpoint',   icon: 'fa-wifi',      todo: true },
+        passpoint   : { place: 'bulk', text: 'Passpoint',   icon: 'fa-wifi',      fn: 'onPasspoint', single: true },
         'delete'    : { place: 'bulk', text: 'Delete',      icon: 'fa-trash',     fn: 'onBulkDelete', cls: 'danger' }
     },
 
@@ -47,6 +47,12 @@ Ext.define('Rd.view.realms.vcRealms', {
     onPmks: function () {
         var r = this.one();
         if (r) { this.redirectTo(Rd.getApplication().getController('cRealmPmks').listHash(r.getId())); }
+    },
+
+    /** Classic's Passpoint (an "HS2.0 profile for <realm>" tab): the realm's Passpoint page. */
+    onPasspoint: function () {
+        var r = this.one();
+        if (r) { this.redirectTo(Rd.getApplication().getController('cRealmPasspoint').listHash(r.getId())); }
     },
 
     onGraph: function () {

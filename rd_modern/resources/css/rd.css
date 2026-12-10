@@ -740,6 +740,21 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-rvlan .rd-segwrap { margin-bottom:14px; }
 .rd-rvlan .rd-section-t { margin-top:18px; }
 
+/* ---- RADIUS → Realms → Passpoint ---- */
+.rd-pp-form, .rd-pp-form .x-formpanel-body-el { background:transparent !important; }
+.rd-pp-row { margin-bottom:4px; }
+.rd-pp-row > .x-body-el { gap:10px; }
+.rd-pp-list .rd-pp-row:last-child { margin-bottom:0; }
+.rd-pp-row .x-field { margin:0 !important; }
+.rd-pp-del { margin-top:4px; }
+.rd-pp-ca textarea { font-size:12px; line-height:1.45; }
+.rd-pp-foot { background:var(--surface); border-top:1px solid var(--line); padding:10px 24px; }
+.rd-pp-footin { max-width:1240px; margin:0 auto; width:100%; }
+.rd-pp-footin > .x-body-el { gap:10px; }
+.rd-passpoint .rd-section-t { margin-top:6px; }
+.rd-passpoint .rd-section-t ~ .rd-section-t { margin-top:22px; }
+.rd-passpoint .rd-note.warn { margin-top:16px; }
+
 /* ---- Nav rail: menu button, folded to icons (vcMain.setNavCollapsed) ---- */
 .rd-nav { transition:width .18s ease; overflow:hidden; }
 .rd-nav-still .rd-nav { transition:none; }

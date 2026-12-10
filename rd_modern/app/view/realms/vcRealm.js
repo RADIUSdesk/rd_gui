@@ -187,6 +187,8 @@ Ext.define('Rd.view.realms.vcRealm', {
             row(c.devices, 'BYOD devices', null) +
             row(c.vlans, 'VLANs', base + 'realms/' + me.realmId + '/vlans') +
             row(c.pmks, 'PMKs', base + 'realms/' + me.realmId + '/pmks') +
+            '<tr><td><a class="rd-link" href="' + base + 'realms/' + me.realmId + '/passpoint">Passpoint profile</a></td><td class="num">' +
+                (c.passpoint === null ? '<span class="rd-muted">?</span>' : (c.passpoint ? 'Set up' : '<span class="rd-muted">None</span>')) + '</td></tr>' +
             '</tbody></table><p class="rd-hint">They belong to the realm: deleting the realm deletes them too.</p>');
     },
 

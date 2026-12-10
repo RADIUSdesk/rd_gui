@@ -21,6 +21,7 @@
  *   #cloud/:cloudId/realms/:realmId/vlans        VLANs of a realm
  *   #cloud/:cloudId/realms/:realmId/vlans/:id    ... with that VLAN's drawer open
  *   #cloud/:cloudId/realms/:realmId/pmks         PMKs (and SSIDs) of a realm
+ *   #cloud/:cloudId/realms/:realmId/passpoint    Passpoint (Hotspot 2.0) profile of a realm
  *   #cloud/:cloudId/realms          RADIUS realms in a given cloud
  *   #cloud/:cloudId/realms/:id      ... with that realm's drawer open
  *   #profiles                       RADIUS profiles in the current cloud
@@ -103,6 +104,7 @@ Ext.define('Rd.Application', {
         'cRealms',
         'cRealmVlans',
         'cRealmPmks',
+        'cRealmPasspoint',
         'cDynamicClients',
         'cUnknownClients',
         'cActivityMonitor',
