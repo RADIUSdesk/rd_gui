@@ -27,7 +27,7 @@ Ext.define('Rd.view.realms.vcRealms', {
         graph       : { place: 'bulk', text: 'Graphs',      icon: 'fa-chart-bar', fn: 'onGraph', single: true },
         logo        : { place: 'bulk', text: 'Edit logo',   icon: 'fa-camera',    todo: true },
         vlans       : { place: 'bulk', text: 'VLANs',       icon: 'fa-tag',       fn: 'onVlans', single: true },
-        pmks        : { place: 'bulk', text: 'PMKs',        icon: 'fa-lock',      todo: true },
+        pmks        : { place: 'bulk', text: 'PMKs',        icon: 'fa-lock',      fn: 'onPmks', single: true },
         passpoint   : { place: 'bulk', text: 'Passpoint',   icon: 'fa-wifi',      todo: true },
         'delete'    : { place: 'bulk', text: 'Delete',      icon: 'fa-trash',     fn: 'onBulkDelete', cls: 'danger' }
     },
@@ -41,6 +41,12 @@ Ext.define('Rd.view.realms.vcRealms', {
     onVlans: function () {
         var r = this.one();
         if (r) { this.redirectTo(Rd.getApplication().getController('cRealmVlans').listHash(r.getId())); }
+    },
+
+    /** Classic's PMKs (a "PMKs For <realm>" tab): the realm's PMKs page. */
+    onPmks: function () {
+        var r = this.one();
+        if (r) { this.redirectTo(Rd.getApplication().getController('cRealmPmks').listHash(r.getId())); }
     },
 
     onGraph: function () {

@@ -1,13 +1,13 @@
 /**
- * VLANs of one realm. Shared list behaviour is in Rd.view.common.vcList; this ties the list
- * to the realm in the route (cRealmVlans.realm), and adds Add VLANs, Edit and the way back
- * to Realms.
+ * VLANs of one realm. The realm of the route and the way back are in
+ * Rd.view.realms.vcRealmSub; this adds Add VLANs, Edit, Delete and the user links.
  */
 Ext.define('Rd.view.realms.vcRealmVlans', {
-    extend  : 'Rd.view.common.vcList',
+    extend  : 'Rd.view.realms.vcRealmSub',
     alias   : 'controller.vcRealmVlans',
 
     requires: [
+        'Rd.view.realms.vcRealmSub',
         'Rd.store.sRealmVlans'
     ],
 
@@ -18,74 +18,14 @@ Ext.define('Rd.view.realms.vcRealmVlans', {
     TITLE       : 'VLANs',
     LABEL_FIELD : 'vlan',
     SEARCH_FIELD: 'name',
+    PART_TITLE  : 'VLANs',
+    PART_SUB    : 'permanent users of this realm can be given one',
 
     ACTIONS: {
         back        : { place: 'head', text: 'Realms',     icon: 'fa-arrow-left', fn: 'onBack', cls: 'ghost' },
         add         : { place: 'head', text: 'Add VLANs',  icon: 'fa-plus',       fn: 'onAdd', cls: 'primary' },
         edit        : { place: 'bulk', text: 'Edit',       icon: 'fa-pen',        fn: 'onEditSel', single: true },
         'delete'    : { place: 'bulk', text: 'Delete',     icon: 'fa-trash',      fn: 'onBulkDelete', cls: 'danger' }
-    },
-
-    onStoreCreated: function (store) {
-        var r = this.api().realm;
-        store.getProxy().setExtraParam('realm_id', r ? r.id : 0);
-    },
-
-    /** The route picked a realm (maybe another one than last time). */
-    showRealm: function (realm) {
-        var me = this, px = me.store.getProxy();
-        if (px.getExtraParams().realm_id !== realm.id || me.shownCloud !== Rd.util.Session.cloudId) {
-            me.shownCloud = Rd.util.Session.cloudId;
-            px.setExtraParam('realm_id', realm.id);
-            me.onClearSelection();
-            me.store.removeAll();
-            me.store.currentPage = 1;
-            me.applyFilters();
-        }
-        me.lookup('head').setHtml(me.headHtml(me.store.getTotalCount() || 0));
-        realm.loading.then(function () {
-            if (me.destroyed || me.api().realm !== realm) { return; }
-            if (realm.missing) {
-                Rd.util.Ui.toast('This cloud has no realm ' + realm.id);
-                me.redirectTo(Rd.getApplication().getController('cRealms').listHash(), { replace: true });
-                return;
-            }
-            me.lookup('head').setHtml(me.headHtml(me.store.getTotalCount() || 0));
-        });
-    },
-
-    /** The cloud changed: the route that did it shows the right realm (or Realms) next. */
-    onCloudChange: function () {
-        this.onClearSelection();
-        this.loadActions();
-    },
-
-    /** The first load (init) waits for showRealm when there is no realm yet. */
-    onBeforeLoad: function () {
-        if (!this.store.getProxy().getExtraParams().realm_id) {
-            return false;
-        }
-        return this.callParent(arguments);
-    },
-
-    /** "Realms" (back) is always there. */
-    renderActions: function (rights) {
-        if (rights) {
-            var ids = ['back'].concat(rights.ids);
-            rights = Ext.apply({}, { ids: ids, has: function (id) { return ids.indexOf(id) !== -1; } }, rights);
-        }
-        this.callParent([rights]);
-    },
-
-    headHtml: function (total) {
-        var U = Rd.util.Ui, S = Rd.util.Session, r = this.api().realm || {};
-        return '<div class="rd-crumb">' + U.esc(S.cloudName || '') + ' › <a href="#cloud/' + S.cloudId + '/realms">Realms</a>' +
-            (r.name ? ' › <a href="#cloud/' + S.cloudId + '/realms/' + r.id + '">' + U.esc(r.name) + '</a>' : '') + '</div>' +
-            '<h1>VLANs' + (r.name ? ' of ' + U.esc(r.name) : '') + '</h1><p>' + this.countHtml(total) + ' · permanent users of this realm can be given one</p>';
-    },
-
-    onBack: function () {
-        this.redirectTo(Rd.getApplication().getController('cRealms').listHash());
     },
 
     onAdd: function () {

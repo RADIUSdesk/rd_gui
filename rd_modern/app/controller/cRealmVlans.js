@@ -14,20 +14,20 @@
  *   - delete leaves the users' realm_vlan_id pointing at nothing: they then get no VLAN.
  *   - Only index checks that the realm is in the current cloud; add, edit and delete take
  *     the ids as given.
- * Shared list plumbing (rights, routing helpers) is in Rd.controller.cList.
+ * The realm of the route and the routing helpers are in Rd.controller.cRealmSub.
  */
 Ext.define('Rd.controller.cRealmVlans', {
-    extend  : 'Rd.controller.cList',
+    extend  : 'Rd.controller.cRealmSub',
 
     requires: [
+        'Rd.controller.cRealmSub',
         'Rd.model.mRealmVlan',
         'Rd.store.sRealmVlans',
         'Rd.view.realms.pnlRealmVlans',
         'Rd.view.realms.pnlRealmVlan'
     ],
 
-    SECTION     : 'realms',
-    NAV_ID      : 'realms',
+    PART        : 'vlans',
     PAGE_XTYPE  : 'pnlRealmVlans',
     DRAWER      : 'Rd.view.realms.pnlRealmVlan',
     FALLBACK_IDS: ['reload', 'add', 'delete', 'edit'],
@@ -47,7 +47,7 @@ Ext.define('Rd.controller.cRealmVlans', {
     routes: {
         'cloud/:cloudId/realms/:realmId/vlans': {
             before  : 'beforeSecure',
-            action  : 'onVlans',
+            action  : 'onPart',
             conditions: { ':realmId': '([0-9]+)' }
         },
         'cloud/:cloudId/realms/:realmId/vlans/:vlanId': {
@@ -57,55 +57,11 @@ Ext.define('Rd.controller.cRealmVlans', {
         }
     },
 
-    /** The realm being shown: { id, name } (name null until known). */
-    realm: null,
-
-    setRealm: function (id) {
-        var me = this, same;
-        id = parseInt(id, 10);
-        same = me.realm && me.realm.id === id && me.realm.cloudId === Rd.util.Session.cloudId;
-        // Looked up on every visit (it may have been renamed or deleted since); the name
-        // shown last time stays up meanwhile
-        me.realm = { id: id, name: same ? me.realm.name : null, cloudId: Rd.util.Session.cloudId };
-        me.realm.loading = Rd.getApplication().getController('cRealms').view(id).then(function (d) {
-            if (me.realm && me.realm.id === id) {
-                me.realm.name = d ? d.name : null;
-                me.realm.missing = !d;
-            }
-            return d;
-        }, function () { return null; });
-    },
-
-    showRealm: function (cloudId, realmId) {
-        var page;
-        if (!Rd.util.Session.setCloud(cloudId)) {
-            Rd.util.Ui.toast('That cloud is not available to you');
-            this.redirectTo('realms', { replace: true });
-            return null;
-        }
-        this.setRealm(realmId);
-        page = this.showList(cloudId);
-        if (page) {
-            page.getController().showRealm(this.realm);
-        }
-        return page;
-    },
-
-    onVlans: function (cloudId, realmId) {
-        if (this.showRealm(cloudId, realmId)) {
-            Rd.view.realms.pnlRealmVlan.hideIfOpen();
-        }
-    },
-
     onVlan: function (cloudId, realmId, vlanId) {
         var page = this.showRealm(cloudId, realmId);
         if (page) {
             Rd.view.realms.pnlRealmVlan.open(parseInt(vlanId, 10), page.getController().getListStore());
         }
-    },
-
-    listHash: function (realmId) {
-        return 'cloud/' + Rd.util.Session.cloudId + '/realms/' + (realmId || (this.realm && this.realm.id)) + '/vlans';
     },
 
     /** A username in "Assigned to": open that permanent user. */
