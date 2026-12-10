@@ -13,6 +13,10 @@
  *   #activity                       Activity monitor (sessions) in the current cloud
  *   #cloud/:cloudId/activity        Activity monitor in a given cloud
  *   #cloud/:cloudId/activity/auth   its Authentication data page
+ *   #radius-clients                 RADIUS clients (NASes) in the current cloud
+ *   #cloud/:cloudId/radius-clients  RADIUS clients in a given cloud
+ *   #cloud/:cloudId/radius-clients/:id      ... with that client's drawer open
+ *   #cloud/:cloudId/radius-clients/unknown  unknown clients (NASes no client matches)
  *   #realms                         RADIUS realms in the current cloud
  *   #cloud/:cloudId/realms          RADIUS realms in a given cloud
  *   #cloud/:cloudId/realms/:id      ... with that realm's drawer open
@@ -94,6 +98,8 @@ Ext.define('Rd.Application', {
         'cProfiles',
         'cProfileComponents',
         'cRealms',
+        'cDynamicClients',
+        'cUnknownClients',
         'cActivityMonitor',
         'cAuthData',
         'cImportFailures',

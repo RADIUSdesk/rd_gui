@@ -726,6 +726,15 @@ a.rd-link { cursor:pointer; }
 a.rd-realmlink { color:inherit; text-decoration:none; border-bottom:1px dashed var(--fg-3); cursor:pointer; }
 a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent-ink); }
 
+/* ---- RADIUS → RADIUS clients ---- */
+.rd-note.info, .rd-note.info .x-innerhtml { background:var(--accent-soft); color:var(--accent-ink); }
+.rd-note.ok, .rd-note.ok .x-innerhtml { background:var(--ok-soft, #e6f6ec); color:var(--ok, #1a7f43); }
+.rd-note .rd-ctable { margin-top:6px; }
+.rd-tag.rd-tag-all { background:var(--accent-soft); color:var(--accent-ink); }
+.rd-limits { display:flex; flex-direction:column; gap:4px; }
+.rd-checklist .rd-check { margin:0; }
+.rd-hint.rd-err, .rd-hint.rd-err .x-innerhtml { color:var(--bad, #c62828); }
+
 /* ---- Nav rail: menu button, folded to icons (vcMain.setNavCollapsed) ---- */
 .rd-nav { transition:width .18s ease; overflow:hidden; }
 .rd-nav-still .rd-nav { transition:none; }
