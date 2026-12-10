@@ -17,6 +17,9 @@
  *   #cloud/:cloudId/radius-clients  RADIUS clients in a given cloud
  *   #cloud/:cloudId/radius-clients/:id      ... with that client's drawer open
  *   #cloud/:cloudId/radius-clients/unknown  unknown clients (NASes no client matches)
+ *   #nas                            NAS devices (clients known by IP) in the current cloud
+ *   #cloud/:cloudId/nas             NAS devices in a given cloud
+ *   #cloud/:cloudId/nas/:id         ... with that NAS's drawer open
  *   #realms                         RADIUS realms in the current cloud
  *   #cloud/:cloudId/realms/:realmId/vlans        VLANs of a realm
  *   #cloud/:cloudId/realms/:realmId/vlans/:id    ... with that VLAN's drawer open
@@ -106,6 +109,7 @@ Ext.define('Rd.Application', {
         'cRealmPmks',
         'cRealmPasspoint',
         'cDynamicClients',
+        'cNas',
         'cUnknownClients',
         'cActivityMonitor',
         'cAuthData',
