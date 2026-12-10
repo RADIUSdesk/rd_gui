@@ -13,6 +13,26 @@
  *   #activity                       Activity monitor (sessions) in the current cloud
  *   #cloud/:cloudId/activity        Activity monitor in a given cloud
  *   #cloud/:cloudId/activity/auth   its Authentication data page
+ *   #radius-clients                 RADIUS clients (NASes) in the current cloud
+ *   #cloud/:cloudId/radius-clients  RADIUS clients in a given cloud
+ *   #cloud/:cloudId/radius-clients/:id      ... with that client's drawer open
+ *   #cloud/:cloudId/radius-clients/unknown  unknown clients (NASes no client matches)
+ *   #nas                            NAS devices (clients known by IP) in the current cloud
+ *   #cloud/:cloudId/nas             NAS devices in a given cloud
+ *   #cloud/:cloudId/nas/:id         ... with that NAS's drawer open
+ *   #realms                         RADIUS realms in the current cloud
+ *   #cloud/:cloudId/realms/:realmId/vlans        VLANs of a realm
+ *   #cloud/:cloudId/realms/:realmId/vlans/:id    ... with that VLAN's drawer open
+ *   #cloud/:cloudId/realms/:realmId/pmks         PMKs (and SSIDs) of a realm
+ *   #cloud/:cloudId/realms/:realmId/passpoint    Passpoint (Hotspot 2.0) profile of a realm
+ *   #cloud/:cloudId/realms          RADIUS realms in a given cloud
+ *   #cloud/:cloudId/realms/:id      ... with that realm's drawer open
+ *   #profiles                       RADIUS profiles in the current cloud
+ *   #cloud/:cloudId/profiles        RADIUS profiles in a given cloud
+ *   #cloud/:cloudId/profiles/:id    ... with that profile's editor drawer open
+ *   #profile-components                       RADIUS profile components in the current cloud
+ *   #cloud/:cloudId/profile-components        RADIUS profile components in a given cloud
+ *   #cloud/:cloudId/profile-components/:id    ... with that component's drawer open
  *   #settings                       your own settings (drawer over the current page)
  *
  * Every route except #login is guarded: without a valid token the app remembers the
@@ -82,6 +102,15 @@ Ext.define('Rd.Application', {
         'cLogin',
         'cPermanentUsers',
         'cVouchers',
+        'cProfiles',
+        'cProfileComponents',
+        'cRealms',
+        'cRealmVlans',
+        'cRealmPmks',
+        'cRealmPasspoint',
+        'cDynamicClients',
+        'cNas',
+        'cUnknownClients',
         'cActivityMonitor',
         'cAuthData',
         'cImportFailures',

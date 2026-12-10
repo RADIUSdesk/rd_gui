@@ -1,5 +1,6 @@
 /**
  * App shell: left nav rail, top bar (cloud switcher, theme, user menu) and a card area for pages.
+ * The menu button at the top of the rail folds it to icons only and back (vcMain.setNavCollapsed).
  */
 Ext.define('Rd.view.main.pnlMain', {
     extend      : 'Ext.Container',
@@ -23,7 +24,9 @@ Ext.define('Rd.view.main.pnlMain', {
             xtype   : 'component',
             reference: 'brand',
             cls     : 'rd-brand',
-            html    : '<div class="mark"><svg class="i"><use href="#i-wifi"/></svg></div><span class="label">RADIUSdesk</span>'
+            html    : '<div class="mark"><svg class="i"><use href="#i-wifi"/></svg></div><span class="label">RADIUSdesk</span>',
+            // The menu button is part of the brand row's HTML (vcMain.applyBranding)
+            listeners: { element: 'element', delegate: '[data-act=navtoggle]', click: 'onNavToggle' }
         }, {
             xtype   : 'component',
             reference: 'navlist',

@@ -44,6 +44,25 @@ Ext.define('Rd.util.Session', {
         me.pending  = null;
         Ext.util.Cookies.clear('Token', '/');
         Ext.Ajax.setExtraParams({});
+        // The next sign-in starts the side menu from the user's Compact view setting
+        me.clearNavOverride();
+    },
+
+    /**
+     * The side menu's ☰ choice for this browser tab (vcMain), or null: then the menu follows
+     * the user's Compact view setting (data.compact).
+     */
+    navOverride: function () {
+        try { return sessionStorage.getItem('rd-nav'); } catch (e) { return null; }
+    },
+
+    setNavOverride: function (v) {
+        try { sessionStorage.setItem('rd-nav', v); } catch (e) { /* storage may be off */ }
+    },
+
+    /** Signing in or out: start from the Compact view setting again. */
+    clearNavOverride: function () {
+        try { sessionStorage.removeItem('rd-nav'); localStorage.removeItem('rd-nav'); } catch (e) { /* storage may be off */ }
     },
 
     applyParams: function () {

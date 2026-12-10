@@ -99,6 +99,13 @@ Ext.define('Rd.view.common.gridList', {
 
         tag: function (v) {
             return v ? '<span class="rd-tag">' + Rd.util.Ui.esc(v) + '</span>' : '';
+        },
+
+        /** A realm name that opens the realm (vcList.onRowTap follows data-realm-id). */
+        realmLink: function (v, id) {
+            var U = Rd.util.Ui;
+            if (!v) { return ''; }
+            return id ? '<a class="rd-realmlink" data-realm-id="' + U.esc(id) + '" title="Open realm ' + U.esc(v) + '">' + U.esc(v) + '</a>' : U.esc(v);
         }
     }
 });

@@ -85,7 +85,18 @@ Ext.define('Rd.controller.cList', {
         return this.listHash() + '/' + id;
     },
 
+    init: function () {
+        // Profiles (or realms) were added, renamed or deleted: the cached lookups are stale
+        Ext.on('rdlookupschange', this.dropLookups, this);
+        this.callParent(arguments);
+    },
+
     // ---------------------------------------------------------------- Lookups
+
+    dropLookups: function () {
+        this.lookups = null;
+        this.lookupsFor = null;
+    },
 
     /** Realms and profiles for the current cloud, cached per cloud. */
     loadLookups: function () {

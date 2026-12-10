@@ -131,13 +131,14 @@ Ext.define('Rd.view.settings.pnlSettings', {
                     cls     : 'rd-switch',
                     layout  : { type: 'hbox', align: 'center' },
                     items: [
-                        { xtype: 'component', flex: 1, html: '<div class="t">Compact view</div><div class="s">Tighter layout of the overview page</div>' },
+                        { xtype: 'component', flex: 1, html: '<div class="t">Compact view</div><div class="s">Start with the side menu folded to icons, wherever you sign in (Classic too)</div>' },
                         { xtype: 'togglefield', reference: 'compact', cls: 'rd-toggle' }
                     ]
                 }, {
                     xtype   : 'component',
                     cls     : 'rd-hint',
-                    html    : 'The overview page is not in the Modern GUI yet: these are saved now and used by the Classic GUI.'
+                    html    : 'The overview page is not in the Modern GUI yet: its settings are saved now and used by the Classic GUI. ' +
+                              'The ☰ button folds or opens the side menu for this browser tab, without changing Compact view.'
                 }]
             }, {
                 title   : 'White labeling',

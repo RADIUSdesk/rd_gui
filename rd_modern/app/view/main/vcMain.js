@@ -7,7 +7,13 @@ Ext.define('Rd.view.main.vcMain', {
         { group: 'Users' },
         { id: 'users', text: 'Permanent users', icon: 'users', href: '#users' },
         { id: 'vouchers', text: 'Vouchers', icon: 'ticket', href: '#vouchers' },
-        { id: 'activity', text: 'Activity monitor', icon: 'pulse', href: '#activity' }
+        { id: 'activity', text: 'Activity monitor', icon: 'pulse', href: '#activity' },
+        { group: 'RADIUS' },
+        { id: 'radius-clients', text: 'RADIUS clients', icon: 'router', href: '#radius-clients' },
+        { id: 'nas', text: 'NAS', icon: 'server', href: '#nas' },
+        { id: 'realms', text: 'Realms', icon: 'realm', href: '#realms' },
+        { id: 'profiles', text: 'Profiles', icon: 'sliders', href: '#profiles' },
+        { id: 'profile-components', text: 'Profile components', icon: 'puzzle', href: '#profile-components' }
     ],
 
     init: function () {
@@ -17,6 +23,8 @@ Ext.define('Rd.view.main.vcMain', {
         me.lookup('userBtn').setText(Rd.util.Ui.esc(S.username()) || 'Account');
         me.applyTheme(me.storedTheme());
         me.applyBranding();
+        me.setNavCollapsed(me.startNavCollapsed(), true);
+        Ext.on('rdcompact', me.onCompactSetting, me);
         Ext.on('rdcloudchange', me.onCloudChanged, me);
         Ext.on('rdbranding', me.applyBranding, me);
         me.mql = window.matchMedia('(prefers-color-scheme: dark)');
@@ -27,6 +35,7 @@ Ext.define('Rd.view.main.vcMain', {
     destroy: function () {
         Ext.un('rdcloudchange', this.onCloudChanged, this);
         Ext.un('rdbranding', this.applyBranding, this);
+        Ext.un('rdcompact', this.onCompactSetting, this);
         if (this.mql) {
             this.mql.removeEventListener('change', this.onSystemTheme);
         }
@@ -53,7 +62,9 @@ Ext.define('Rd.view.main.vcMain', {
         logo = on && wl.imgActive && wl.imgFile ?
             '<img class="logo" src="' + U.esc(wl.imgFile) + '" alt="">' :
             '<div class="mark"><svg class="i"><use href="#i-wifi"/></svg></div>';
-        me.lookup('brand').setHtml(logo + '<span class="label" title="' + U.esc(name) + '">' + U.esc(name) + '</span>');
+        me.lookup('brand').setHtml('<button type="button" class="rd-navtoggle" data-act="navtoggle">' + U.icon('menu') + '</button>' +
+            logo + '<span class="label" title="' + U.esc(name) + '">' + U.esc(name) + '</span>');
+        me.syncNavToggle();
         me.lookup('navFoot').setHtml(on && wl.fName ? U.esc(wl.fName) : '');
         me.lookup('navFoot').setHidden(!(on && wl.fName));
         document.title = name;
@@ -186,6 +197,65 @@ Ext.define('Rd.view.main.vcMain', {
 
     onLogout: function () {
         Rd.getApplication().getController('cMain').logout();
+    },
+
+    // ------------------------------------------------------------ Nav rail: full or icons only
+
+    NAV_WIDE    : 232,
+    NAV_NARROW  : 64,
+
+    /**
+     * How the rail starts: the user's "Compact view" setting (Settings → Overview; Classic
+     * also folds its menu to icons with it), which check_token / login send as data.compact,
+     * so it follows the user to every browser. The menu button changes it for this browser
+     * tab until sign out (sessionStorage), without changing the setting.
+     */
+    startNavCollapsed: function () {
+        var o = Rd.util.Session.navOverride();
+        if (o) {
+            return o === 'collapsed';
+        }
+        return !!(Rd.util.Session.data && Rd.util.Session.data.compact);
+    },
+
+    onNavToggle: function () {
+        var on = !this.navCollapsed;
+        this.setNavCollapsed(on);
+        Rd.util.Session.setNavOverride(on ? 'collapsed' : 'expanded');
+    },
+
+    /** Settings saved with another Compact view: follow it (and drop this tab's own choice). */
+    onCompactSetting: function (on) {
+        Rd.util.Session.clearNavOverride();
+        this.setNavCollapsed(!!on);
+    },
+
+    /**
+     * Folded: icons only (each link keeps its name as a tooltip), group names become thin
+     * lines, the brand shows only the menu button.
+     */
+    setNavCollapsed: function (on, quiet) {
+        var me = this, view = me.getView();
+        me.navCollapsed = !!on;
+        view.toggleCls('rd-nav-collapsed', me.navCollapsed);
+        if (quiet) {
+            view.addCls('rd-nav-still');     // No width animation on the first paint
+            Ext.defer(function () { if (!view.destroyed) { view.removeCls('rd-nav-still'); } }, 50);
+        }
+        me.lookup('nav').setWidth(me.navCollapsed ? me.NAV_NARROW : me.NAV_WIDE);
+        me.syncNavToggle();
+        // Grids and charts size themselves to the space they get
+        Ext.defer(function () { if (!view.destroyed) { Ext.Viewport.updateLayout && Ext.Viewport.updateLayout(); window.dispatchEvent(new Event('resize')); } }, 220);
+    },
+
+    syncNavToggle: function () {
+        var b = this.lookup('brand').el && this.lookup('brand').el.dom.querySelector('[data-act=navtoggle]'),
+            t = this.navCollapsed ? 'Expand menu' : 'Collapse menu';
+        if (b) {
+            b.setAttribute('title', t);
+            b.setAttribute('aria-label', t);
+            b.setAttribute('aria-expanded', this.navCollapsed ? 'false' : 'true');
+        }
     },
 
     storedTheme: function () {

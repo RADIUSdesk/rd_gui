@@ -455,6 +455,7 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 .x-messagebox .x-panelheader { background:var(--surface) !important; border-bottom:1px solid var(--line); }
 .x-messagebox .x-panelheader .x-title-el, .x-messagebox .x-panelheader .x-text-el { color:var(--fg) !important; font-weight:600; }
 .x-messagebox .x-innerhtml, .x-messagebox .x-msgbox-text { color:var(--fg-2); }
+.x-messagebox b { font-weight:600; color:var(--fg); }
 .x-messagebox .x-toolbar { border-top:1px solid var(--line); }
 .x-messagebox .x-button { background:var(--surface) !important; border:1px solid var(--line-strong) !important; border-radius:var(--r-sm); min-height:34px; }
 .x-messagebox .x-button .x-inner-el { border:0 !important; background:transparent !important; box-shadow:none !important; }
@@ -652,3 +653,122 @@ a.rd-link { cursor:pointer; }
 .rd-wrap .x-body-el { white-space:normal !important; line-height:1.45; padding-top:6px; padding-bottom:6px; }
 .rd-impdetail ul { margin:6px 0 14px; padding-left:18px; }
 .rd-impdetail pre { background:var(--surface-2); padding:10px; border-radius:8px; font-size:12px; white-space:pre-wrap; word-break:break-all; margin:6px 0 0; }
+
+/* ---- RADIUS → Profiles ---- */
+.rd-pcomps { display:flex; gap:6px; flex-wrap:nowrap; overflow:hidden; align-items:center; }
+.rd-pcomps .rd-tag { display:inline-flex; align-items:center; gap:6px; max-width:220px; overflow:hidden; text-overflow:ellipsis; }
+.rd-prio { font-size:11px; font-weight:600; color:var(--accent-ink); background:var(--accent-soft); border-radius:999px; padding:0 6px; line-height:16px; }
+.rd-tag.rd-more { color:var(--fg-3); }
+.rd-modebar { gap:12px; padding:10px 20px; border-bottom:1px solid var(--line); background:var(--surface-2); }
+.rd-modebar .rd-hint { margin:0; }
+.rd-drawer .rd-modebar .x-body-el { background:transparent; }
+.rd-profile .rd-field.x-readonly .x-input-el { color:var(--fg-3); }
+.rd-profile .rd-field.x-readonly .x-input-wrap-el { background:var(--surface-2); }
+.rd-segfield { margin:0 0 12px; }
+.rd-segfield .rd-lbl { margin-bottom:6px; }
+.rd-seg.rd-days .x-button { padding:0 8px; }
+.rd-subbox { margin:10px 0 6px 12px; padding:2px 0 2px 14px; border-left:2px solid var(--line); }
+.rd-subbox .rd-switch { margin-top:10px; }
+.rd-subbox .rd-form2, .rd-subbox .rd-form3 { margin-bottom:12px; }
+.rd-amount { margin-bottom:12px; }
+.rd-note, .rd-note .x-innerhtml { font-size:12.5px; color:var(--warn); }
+.rd-note { background:var(--warn-soft); border-radius:var(--r-sm); padding:8px 12px; margin:6px 0 12px; }
+.rd-note.warn { margin-top:12px; }
+.rd-warnhint, .rd-warnhint .x-innerhtml { color:var(--warn); }
+.rd-slot { padding:12px 0 4px; border-bottom:1px solid var(--line); }
+.rd-slot:last-child { border-bottom:0; }
+.rd-rules .rd-rule { padding:12px 14px 2px; border:1px solid var(--line); border-radius:var(--r-md); margin:0 0 12px; background:var(--surface); }
+.rd-rule .rd-form2 { margin:12px 0; }
+.rd-rule .rd-form2 .rd-form2 { margin:0; }
+.rd-rule .rd-rule-del { margin:0 0 4px 8px; }
+.rd-rules.x-disabled { opacity:.5; }
+.rd-ctable { width:100%; border-collapse:collapse; font-size:13px; }
+.rd-ctable th { text-align:left; font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--fg-3); padding:6px 8px; border-bottom:1px solid var(--line); }
+.rd-ctable td { padding:8px; border-bottom:1px solid var(--line); color:var(--fg); }
+
+/* ---- RADIUS → Profile components ---- */
+.rd-tag.rd-complink { cursor:pointer; }
+.rd-tag.rd-complink:hover { background:var(--accent-soft); color:var(--accent-ink); }
+.rd-small { font-size:11.5px; }
+.rd-entry { border-left:3px solid var(--line) !important; }
+.rd-entry.is-reply { border-left-color:var(--accent) !important; }
+.rd-entry-head > .x-body-el { gap:10px; }
+.rd-entry-head .rd-hint { margin:0; }
+.rd-entry .rd-form2, .rd-entry .rd-form3 { margin:12px 0; }
+.rd-entry > .x-body-el > .x-field { margin:0 0 12px !important; }
+.rd-usedby-l { margin:16px 0 6px; }
+.rd-usedby-none { margin:0; }
+.rd-pcomp .rd-note a, .rd-pcomp .rd-ctable a { color:var(--accent-ink); }
+.rd-field.rd-ro .x-input-wrap-el { background:var(--surface-2); }
+.rd-field.rd-ro .x-input-el { color:var(--fg-2); }
+.rd-rules .rd-rule.rd-entry { padding:6px 8px 6px 14px; }
+.rd-rules .rd-rule.rd-entry.is-open { padding-bottom:2px; }
+.rd-entry .rd-entry-sumrow > .x-body-el { gap:4px; }
+.rd-entry-sum { cursor:pointer; min-width:0; }
+.rd-entry-sum .x-innerhtml { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--fg); }
+.rd-entry-sum .mono { word-break:break-all; }
+.rd-etype { min-width:44px; text-align:center; }
+.rd-entry.is-reply .rd-etype { background:var(--accent-soft); color:var(--accent-ink); }
+.rd-enew { background:var(--warn-soft); color:var(--warn); }
+.rd-ecomment { font-size:12px; }
+.rd-entry.is-open .rd-entry-sumrow { border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:10px; }
+.rd-entry .rd-form3 > .x-body-el { grid-template-columns:110px 1fr; }
+.rd-entry.has-tag .rd-form3 > .x-body-el { grid-template-columns:80px 110px 1fr; }
+
+/* ---- RADIUS → Realms ---- */
+.rd-avatar.rd-logo { background:#fff; border:1px solid var(--line); overflow:hidden; }
+.rd-avatar.rd-logo img { width:100%; height:100%; object-fit:contain; padding:3px; box-sizing:border-box; }
+.rd-avatar.rd-logo img + svg.i { display:none; }
+.rd-dim { opacity:.55; }
+.rd-realm .rd-ctable { margin-top:4px; }
+.rd-realm .rd-ctable td.num { width:90px; }
+.rd-realm .rd-hint a.rd-link, .rd-realm .rd-ctable a.rd-link { color:var(--accent-ink); }
+a.rd-realmlink { color:inherit; text-decoration:none; border-bottom:1px dashed var(--fg-3); cursor:pointer; }
+a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent-ink); }
+
+/* ---- RADIUS → RADIUS clients ---- */
+.rd-note.info, .rd-note.info .x-innerhtml { background:var(--accent-soft); color:var(--accent-ink); }
+.rd-note.ok, .rd-note.ok .x-innerhtml { background:var(--ok-soft, #e6f6ec); color:var(--ok, #1a7f43); }
+.rd-note .rd-ctable { margin-top:6px; }
+.rd-tag.rd-tag-all { background:var(--accent-soft); color:var(--accent-ink); }
+.rd-limits { display:flex; flex-direction:column; gap:4px; }
+.rd-checklist .rd-check { margin:0; }
+.rd-hint.rd-err, .rd-hint.rd-err .x-innerhtml { color:var(--bad, #c62828); }
+
+/* ---- RADIUS → Realms → VLANs ---- */
+.rd-rvlan .rd-d-form .x-formpanel-body-el { padding:20px !important; }
+.rd-rvlan .rd-segwrap { margin-bottom:14px; }
+.rd-rvlan .rd-section-t { margin-top:18px; }
+
+/* ---- RADIUS → Realms → Passpoint ---- */
+.rd-pp-form, .rd-pp-form .x-formpanel-body-el { background:transparent !important; }
+.rd-pp-row { margin-bottom:4px; }
+.rd-pp-row > .x-body-el { gap:10px; }
+.rd-pp-list .rd-pp-row:last-child { margin-bottom:0; }
+.rd-pp-row .x-field { margin:0 !important; }
+.rd-pp-del { margin-top:4px; }
+.rd-pp-ca textarea { font-size:12px; line-height:1.45; }
+.rd-pp-foot { background:var(--surface); border-top:1px solid var(--line); padding:10px 24px; }
+.rd-pp-footin { max-width:1240px; margin:0 auto; width:100%; }
+.rd-pp-footin > .x-body-el { gap:10px; }
+.rd-passpoint .rd-section-t { margin-top:6px; }
+.rd-passpoint .rd-section-t ~ .rd-section-t { margin-top:22px; }
+.rd-passpoint .rd-note.warn { margin-top:16px; }
+
+/* ---- Nav rail: menu button, folded to icons (vcMain.setNavCollapsed) ---- */
+.rd-nav { transition:width .18s ease; overflow:hidden; }
+.rd-nav-still .rd-nav { transition:none; }
+.rd-navtoggle { flex:none; width:32px; height:32px; margin:-2px 0 -2px -6px; display:grid; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--nav-fg); cursor:pointer; padding:0; }
+.rd-navtoggle:hover { background:var(--nav-hover); color:var(--nav-fg-strong); }
+.rd-navtoggle:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.rd-navtoggle svg.i { width:20px; height:20px; }
+.rd-wl .rd-navtoggle { color:var(--wl-fg); }
+.rd-wl .rd-navtoggle:hover { background:var(--wl-hover); }
+.rd-nav-collapsed .rd-nav { padding:14px 8px; }
+.rd-nav-collapsed .rd-brand .x-innerhtml { justify-content:center; padding:6px 0 14px; }
+.rd-nav-collapsed .rd-brand .mark, .rd-nav-collapsed .rd-brand .logo, .rd-nav-collapsed .rd-brand .label { display:none; }
+.rd-nav-collapsed .rd-navtoggle { margin:-2px 0; }
+.rd-nav-collapsed .rd-nav .label, .rd-nav-collapsed .rd-nav .count, .rd-nav-collapsed .rd-nav-foot { display:none; }
+.rd-nav-collapsed .rd-nav-group { font-size:0; padding:0; height:1px; background:var(--line); margin:10px 6px; }
+.rd-nav-collapsed .rd-nav-link { justify-content:center; padding:10px; }
+.rd-nav-collapsed.rd-wl .rd-brand .x-innerhtml { padding:0; }

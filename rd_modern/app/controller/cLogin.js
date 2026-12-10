@@ -78,6 +78,8 @@ Ext.define('Rd.controller.cLogin', {
             password    : v.password,
             auto_compact: false
         }, 'POST').then(function (r) {
+            // A new sign-in: the side menu follows the Compact view setting (data.compact)
+            S.clearNavOverride();
             S.start(r.data);
             return S.ensure();
         }).then(function () {

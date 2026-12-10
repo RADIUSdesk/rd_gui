@@ -267,6 +267,11 @@ Ext.define('Rd.view.settings.vcSettings', {
                 S.data.white_label = j.data;
                 Ext.fireEvent('rdbranding');
             }
+            // Compact view folds the side menu (data.compact is what login / check_token send)
+            if (S.data && !!S.data.compact !== !!params.compact_view) {
+                S.data.compact = !!params.compact_view;
+                Ext.fireEvent('rdcompact', S.data.compact);
+            }
             // New default cloud is used from the next sign-in / reload, as in Classic
             if (S.data && S.data.user) {
                 S.data.user.cloud_id   = params.cloud_id;
