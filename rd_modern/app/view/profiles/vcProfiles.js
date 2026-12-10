@@ -2,7 +2,8 @@
  * Profiles list. The shared list behaviour (filters, chips, columns, paging, rights-based
  * actions) is in Rd.view.common.vcList; this adds the profile actions:
  * New profile, Edit (simple editor), FUP (FUP editor), Components (Classic's Advanced edit)
- * and Delete. Profile components (a screen of its own in Classic) is not ported yet.
+ * and Delete. Profile components opens that screen; a component chip in the list opens
+ * that component.
  */
 Ext.define('Rd.view.profiles.vcProfiles', {
     extend  : 'Rd.view.common.vcList',
@@ -21,7 +22,7 @@ Ext.define('Rd.view.profiles.vcProfiles', {
     SEARCH_FIELD: 'name',
 
     ACTIONS: {
-        profile_components: { place: 'head', text: 'Profile components', icon: 'fa-puzzle-piece', todo: true },
+        profile_components: { place: 'head', text: 'Profile components', icon: 'fa-puzzle-piece', fn: 'onProfileComponents' },
         add             : { place: 'head', text: 'New profile',  icon: 'fa-plus',      fn: 'onAdd', cls: 'primary' },
         edit            : { place: 'bulk', text: 'Edit',         icon: 'fa-pen',       fn: 'onEditSel', single: true },
         fup             : { place: 'bulk', text: 'FUP',          icon: 'fa-handshake', fn: 'onFupSel', single: true },
@@ -42,6 +43,22 @@ Ext.define('Rd.view.profiles.vcProfiles', {
 
     onAdd: function () {
         Rd.view.profiles.pnlProfile.open(null, this.store);
+    },
+
+    onProfileComponents: function () {
+        this.redirectTo(Rd.getApplication().getController('cProfileComponents').listHash());
+    },
+
+    /** A tap on a component chip opens that component; elsewhere on the row, the profile. */
+    onRowTap: function (grid, loc) {
+        var t = loc.event && loc.event.target, chip = t && t.closest && t.closest('[data-comp]'), me = this;
+        if (chip && loc.record) {
+            me.afterRowTap(function () {
+                Rd.getApplication().getController('cProfileComponents').openByName(chip.getAttribute('data-comp'));
+            });
+            return;
+        }
+        me.callParent(arguments);
     },
 
     onEditSel: function () {

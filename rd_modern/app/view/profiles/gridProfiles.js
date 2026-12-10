@@ -63,8 +63,8 @@ Ext.define('Rd.view.profiles.gridProfiles', {
         },
 
         /**
-         * Components as chips with their priority, in the order the backend sends them.
-         * Rows keep one height: after three chips a "+n" chip lists the rest.
+         * Components as chips with their priority, in the order the backend sends them; a tap on
+         * one opens it on the Profile components screen (vcProfiles.onRowTap). Rows keep one height: after three chips a "+n" chip lists the rest.
          */
         componentsHtml: function (list) {
             var U = Rd.util.Ui, chip, shown, rest;
@@ -73,7 +73,7 @@ Ext.define('Rd.view.profiles.gridProfiles', {
                 return '<span class="rd-muted">None</span>';
             }
             chip = function (c) {
-                return '<span class="rd-tag" title="' + U.esc(c.groupname) + ' · priority ' + U.esc(c.priority) + '">' + U.esc(c.groupname) +
+                return '<span class="rd-tag rd-complink" data-comp="' + U.esc(c.groupname) + '" title="' + U.esc(c.groupname) + ' · priority ' + U.esc(c.priority) + ': open the component">' + U.esc(c.groupname) +
                     '<span class="rd-prio">' + U.esc(c.priority) + '</span></span>';
             };
             shown = list.length > 4 ? list.slice(0, 3) : list;

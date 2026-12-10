@@ -684,3 +684,32 @@ a.rd-link { cursor:pointer; }
 .rd-ctable { width:100%; border-collapse:collapse; font-size:13px; }
 .rd-ctable th { text-align:left; font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--fg-3); padding:6px 8px; border-bottom:1px solid var(--line); }
 .rd-ctable td { padding:8px; border-bottom:1px solid var(--line); color:var(--fg); }
+
+/* ---- RADIUS → Profile components ---- */
+.rd-tag.rd-complink { cursor:pointer; }
+.rd-tag.rd-complink:hover { background:var(--accent-soft); color:var(--accent-ink); }
+.rd-small { font-size:11.5px; }
+.rd-entry { border-left:3px solid var(--line) !important; }
+.rd-entry.is-reply { border-left-color:var(--accent) !important; }
+.rd-entry-head > .x-body-el { gap:10px; }
+.rd-entry-head .rd-hint { margin:0; }
+.rd-entry .rd-form2, .rd-entry .rd-form3 { margin:12px 0; }
+.rd-entry > .x-body-el > .x-field { margin:0 0 12px !important; }
+.rd-usedby-l { margin:16px 0 6px; }
+.rd-usedby-none { margin:0; }
+.rd-pcomp .rd-note a, .rd-pcomp .rd-ctable a { color:var(--accent-ink); }
+.rd-field.rd-ro .x-input-wrap-el { background:var(--surface-2); }
+.rd-field.rd-ro .x-input-el { color:var(--fg-2); }
+.rd-rules .rd-rule.rd-entry { padding:6px 8px 6px 14px; }
+.rd-rules .rd-rule.rd-entry.is-open { padding-bottom:2px; }
+.rd-entry .rd-entry-sumrow > .x-body-el { gap:4px; }
+.rd-entry-sum { cursor:pointer; min-width:0; }
+.rd-entry-sum .x-innerhtml { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--fg); }
+.rd-entry-sum .mono { word-break:break-all; }
+.rd-etype { min-width:44px; text-align:center; }
+.rd-entry.is-reply .rd-etype { background:var(--accent-soft); color:var(--accent-ink); }
+.rd-enew { background:var(--warn-soft); color:var(--warn); }
+.rd-ecomment { font-size:12px; }
+.rd-entry.is-open .rd-entry-sumrow { border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:10px; }
+.rd-entry .rd-form3 > .x-body-el { grid-template-columns:110px 1fr; }
+.rd-entry.has-tag .rd-form3 > .x-body-el { grid-template-columns:80px 110px 1fr; }

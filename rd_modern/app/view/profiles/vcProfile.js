@@ -275,9 +275,28 @@ Ext.define('Rd.view.profiles.vcProfile', {
         }
         me.lookup('componentsInfo').setHtml(list.length ? '<table class="rd-ctable"><thead><tr><th>Component</th><th>Priority</th><th></th></tr></thead><tbody>' +
             list.map(function (c) {
-                return '<tr><td class="mono">' + U.esc(c.groupname) + '</td><td class="num">' + U.esc(c.priority) + '</td><td class="rd-muted">' +
+                return '<tr><td class="mono"><a class="rd-link" role="link" tabindex="0" data-comp="' + U.esc(c.groupname) + '">' + U.esc(c.groupname) + '</a></td><td class="num">' + U.esc(c.priority) + '</td><td class="rd-muted">' +
                     (own[c.groupname] ? 'Kept by the ' + own[c.groupname] : '') + '</td></tr>';
             }).join('') + '</tbody></table>' : '<p class="rd-muted">This profile has no components, so it sets no limits.</p>');
+    },
+
+    /** A component name in the Components tab opens that component (Profile components screen). */
+    onComponentsInfoClick: function (e) {
+        var a = e.target && e.target.closest && e.target.closest('[data-comp]');
+        if (a) {
+            e.preventDefault();
+            this.openComponent(a.getAttribute('data-comp'));
+        }
+    },
+
+    openComponent: function (name) {
+        var me = this;
+        if (me.dirty) {
+            Rd.util.Ui.toast('Save or cancel your changes first');
+            return;
+        }
+        me.close(true);
+        Rd.getApplication().getController('cProfileComponents').openByName(name);
     },
 
     // ------------------------------------------------------------ Simple editor: values in and out

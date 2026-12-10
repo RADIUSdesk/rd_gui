@@ -9,7 +9,8 @@ Ext.define('Rd.view.main.vcMain', {
         { id: 'vouchers', text: 'Vouchers', icon: 'ticket', href: '#vouchers' },
         { id: 'activity', text: 'Activity monitor', icon: 'pulse', href: '#activity' },
         { group: 'RADIUS' },
-        { id: 'profiles', text: 'Profiles', icon: 'sliders', href: '#profiles' }
+        { id: 'profiles', text: 'Profiles', icon: 'sliders', href: '#profiles' },
+        { id: 'profile-components', text: 'Profile components', icon: 'puzzle', href: '#profile-components' }
     ],
 
     init: function () {

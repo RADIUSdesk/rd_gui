@@ -11,7 +11,7 @@
  *     FUP speed    on / off, speeds, bursting, IP pool, VLAN, active devices
  *     FUP rules    repeatable rules: if usage / time of day → speed up, slow down or block
  *   Components     the profile's components and priorities (read only; change them with the
- *                  list's Components action, Classic's "Advanced Edit")
+ *                  list's Components action, Classic's "Advanced Edit"; a name opens the component)
  *
  * New profiles start in the simple editor (Classic adds them with simple_add only).
  *
@@ -410,10 +410,10 @@ Ext.define('Rd.view.profiles.pnlProfile', {
                     reference: 'componentsTab',
                     items   : [
                         { xtype: 'component', cls: 'rd-section-t', html: 'Profile components' },
-                        { xtype: 'component', reference: 'componentsInfo' },
+                        { xtype: 'component', reference: 'componentsInfo', listeners: { element: 'element', click: 'onComponentsInfoClick' } },
                         { xtype: 'component', cls: 'rd-hint', html: 'Each component has a priority from 1 to 5 (higher takes priority, as the Classic GUI puts it). ' +
                             'To add or remove one, select the profile in the list and use <b>Components</b>. ' +
-                            'The components themselves are edited on the Profile components screen of the <a href="../rd/" target="_blank">Classic GUI</a>.' }
+                            'Tap a component to see or change its RADIUS attributes.' }
                     ]
                 }]
             }]
