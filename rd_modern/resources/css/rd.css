@@ -455,6 +455,7 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 .x-messagebox .x-panelheader { background:var(--surface) !important; border-bottom:1px solid var(--line); }
 .x-messagebox .x-panelheader .x-title-el, .x-messagebox .x-panelheader .x-text-el { color:var(--fg) !important; font-weight:600; }
 .x-messagebox .x-innerhtml, .x-messagebox .x-msgbox-text { color:var(--fg-2); }
+.x-messagebox b { font-weight:600; color:var(--fg); }
 .x-messagebox .x-toolbar { border-top:1px solid var(--line); }
 .x-messagebox .x-button { background:var(--surface) !important; border:1px solid var(--line-strong) !important; border-radius:var(--r-sm); min-height:34px; }
 .x-messagebox .x-button .x-inner-el { border:0 !important; background:transparent !important; box-shadow:none !important; }
@@ -713,6 +714,17 @@ a.rd-link { cursor:pointer; }
 .rd-entry.is-open .rd-entry-sumrow { border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:10px; }
 .rd-entry .rd-form3 > .x-body-el { grid-template-columns:110px 1fr; }
 .rd-entry.has-tag .rd-form3 > .x-body-el { grid-template-columns:80px 110px 1fr; }
+
+/* ---- RADIUS → Realms ---- */
+.rd-avatar.rd-logo { background:#fff; border:1px solid var(--line); overflow:hidden; }
+.rd-avatar.rd-logo img { width:100%; height:100%; object-fit:contain; padding:3px; box-sizing:border-box; }
+.rd-avatar.rd-logo img + svg.i { display:none; }
+.rd-dim { opacity:.55; }
+.rd-realm .rd-ctable { margin-top:4px; }
+.rd-realm .rd-ctable td.num { width:90px; }
+.rd-realm .rd-hint a.rd-link, .rd-realm .rd-ctable a.rd-link { color:var(--accent-ink); }
+a.rd-realmlink { color:inherit; text-decoration:none; border-bottom:1px dashed var(--fg-3); cursor:pointer; }
+a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent-ink); }
 
 /* ---- Nav rail: menu button, folded to icons (vcMain.setNavCollapsed) ---- */
 .rd-nav { transition:width .18s ease; overflow:hidden; }

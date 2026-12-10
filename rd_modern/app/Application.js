@@ -13,6 +13,9 @@
  *   #activity                       Activity monitor (sessions) in the current cloud
  *   #cloud/:cloudId/activity        Activity monitor in a given cloud
  *   #cloud/:cloudId/activity/auth   its Authentication data page
+ *   #realms                         RADIUS realms in the current cloud
+ *   #cloud/:cloudId/realms          RADIUS realms in a given cloud
+ *   #cloud/:cloudId/realms/:id      ... with that realm's drawer open
  *   #profiles                       RADIUS profiles in the current cloud
  *   #cloud/:cloudId/profiles        RADIUS profiles in a given cloud
  *   #cloud/:cloudId/profiles/:id    ... with that profile's editor drawer open
@@ -90,6 +93,7 @@ Ext.define('Rd.Application', {
         'cVouchers',
         'cProfiles',
         'cProfileComponents',
+        'cRealms',
         'cActivityMonitor',
         'cAuthData',
         'cImportFailures',

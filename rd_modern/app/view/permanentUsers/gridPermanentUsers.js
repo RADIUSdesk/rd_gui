@@ -49,7 +49,9 @@ Ext.define('Rd.view.permanentUsers.gridPermanentUsers', {
         dataIndex   : 'realm',
         flex        : 1,
         minWidth    : 120,
-        rdFilter    : { type: 'string', control: 'fRealm' }
+        rdFilter    : { type: 'string', control: 'fRealm' },
+        cell        : { encodeHtml: false },
+        renderer    : function (v, r) { return Rd.view.common.gridList.realmLink(v, r.get('realm_id')); }
     }, {
         text        : 'Profile',
         dataIndex   : 'profile',

@@ -498,9 +498,16 @@ Ext.define('Rd.view.common.vcList', {
     // ------------------------------------------------------------ Selection & rows
 
     onRowTap: function (grid, loc) {
-        var me = this, id;
+        var me = this, id, t = loc.event && loc.event.target, realm = t && t.closest && t.closest('[data-realm-id]');
         if (!loc.record || (loc.column && loc.column.isSelectionColumn) ||
             (loc.event && Ext.fly(loc.event.target).up('.x-selectioncolumn,.x-checkcell,.x-selection-column,.x-checkbox-el', 6))) {
+            return;
+        }
+        // A realm name (gridList.realmLink): open that realm instead of the row
+        if (realm) {
+            me.afterRowTap(function () {
+                Rd.getApplication().getController('cRealms').openRealm(realm.getAttribute('data-realm-id'));
+            });
             return;
         }
         id = loc.record.getId();
