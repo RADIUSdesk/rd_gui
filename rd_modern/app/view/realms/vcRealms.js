@@ -26,7 +26,7 @@ Ext.define('Rd.view.realms.vcRealms', {
         edit        : { place: 'bulk', text: 'Edit',        icon: 'fa-pen',       fn: 'onEditSel', single: true },
         graph       : { place: 'bulk', text: 'Graphs',      icon: 'fa-chart-bar', fn: 'onGraph', single: true },
         logo        : { place: 'bulk', text: 'Edit logo',   icon: 'fa-camera',    todo: true },
-        vlans       : { place: 'bulk', text: 'VLANs',       icon: 'fa-tag',       todo: true },
+        vlans       : { place: 'bulk', text: 'VLANs',       icon: 'fa-tag',       fn: 'onVlans', single: true },
         pmks        : { place: 'bulk', text: 'PMKs',        icon: 'fa-lock',      todo: true },
         passpoint   : { place: 'bulk', text: 'Passpoint',   icon: 'fa-wifi',      todo: true },
         'delete'    : { place: 'bulk', text: 'Delete',      icon: 'fa-trash',     fn: 'onBulkDelete', cls: 'danger' }
@@ -37,6 +37,12 @@ Ext.define('Rd.view.realms.vcRealms', {
     },
 
     /** Classic's Graphs (and its name link): usage of the realm, in a drawer over the list. */
+    /** Classic's VLANs (a "VLANs For <realm>" tab): the realm's VLANs page. */
+    onVlans: function () {
+        var r = this.one();
+        if (r) { this.redirectTo(Rd.getApplication().getController('cRealmVlans').listHash(r.getId())); }
+    },
+
     onGraph: function () {
         var r = this.one();
         if (r) {

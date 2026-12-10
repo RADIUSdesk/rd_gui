@@ -185,6 +185,7 @@ Ext.define('Rd.view.realms.vcRealm', {
             row(c.users, 'Permanent users', base + 'users') +
             row(c.vouchers, 'Vouchers', base + 'vouchers') +
             row(c.devices, 'BYOD devices', null) +
+            row(c.vlans, 'VLANs', base + 'realms/' + me.realmId + '/vlans') +
             '</tbody></table><p class="rd-hint">They belong to the realm: deleting the realm deletes them too.</p>');
     },
 

@@ -18,6 +18,8 @@
  *   #cloud/:cloudId/radius-clients/:id      ... with that client's drawer open
  *   #cloud/:cloudId/radius-clients/unknown  unknown clients (NASes no client matches)
  *   #realms                         RADIUS realms in the current cloud
+ *   #cloud/:cloudId/realms/:realmId/vlans        VLANs of a realm
+ *   #cloud/:cloudId/realms/:realmId/vlans/:id    ... with that VLAN's drawer open
  *   #cloud/:cloudId/realms          RADIUS realms in a given cloud
  *   #cloud/:cloudId/realms/:id      ... with that realm's drawer open
  *   #profiles                       RADIUS profiles in the current cloud
@@ -98,6 +100,7 @@ Ext.define('Rd.Application', {
         'cProfiles',
         'cProfileComponents',
         'cRealms',
+        'cRealmVlans',
         'cDynamicClients',
         'cUnknownClients',
         'cActivityMonitor',

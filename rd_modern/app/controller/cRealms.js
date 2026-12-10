@@ -48,7 +48,8 @@ Ext.define('Rd.controller.cRealms', {
         urlMenu         : '/cake4/rd_cake/realms/menu-for-grid.json',
         urlUsers        : '/cake4/rd_cake/permanent-users/index.json',
         urlVouchers     : '/cake4/rd_cake/vouchers/index.json',
-        urlDevices      : '/cake4/rd_cake/devices/index.json'
+        urlDevices      : '/cake4/rd_cake/devices/index.json',
+        urlVlans        : '/cake4/rd_cake/realm-vlans/index.json'
     },
 
     routes: {
@@ -108,7 +109,7 @@ Ext.define('Rd.controller.cRealms', {
     },
 
     /**
-     * What deleting a realm takes with it: { users, vouchers, devices } (counts; null where
+     * What deleting a realm takes with it: { users, vouchers, devices, vlans } (counts; null where
      * the count failed). Counted with the lists' own filter on realm_id.
      */
     counts: function (id) {
@@ -118,8 +119,10 @@ Ext.define('Rd.controller.cRealms', {
         }, one = function (url) {
             return S.request(url, q).then(function (r) { return r.totalCount || 0; }, function () { return null; });
         };
-        return Ext.Promise.all([one(this.getUrlUsers()), one(this.getUrlVouchers()), one(this.getUrlDevices())]).then(function (c) {
-            return { users: c[0], vouchers: c[1], devices: c[2] };
+        return Ext.Promise.all([one(this.getUrlUsers()), one(this.getUrlVouchers()), one(this.getUrlDevices()),
+            S.request(this.getUrlVlans(), { realm_id: id, page: 1, start: 0, limit: 1 }).then(function (r) { return r.totalCount || 0; }, function () { return null; })
+        ]).then(function (c) {
+            return { users: c[0], vouchers: c[1], devices: c[2], vlans: c[3] };
         });
     },
 
@@ -140,6 +143,7 @@ Ext.define('Rd.controller.cRealms', {
         n(c.users, 'permanent user', 'permanent users');
         n(c.vouchers, 'voucher', 'vouchers');
         n(c.devices, 'BYOD device', 'BYOD devices');
+        n(c.vlans, 'VLAN', 'VLANs');
         return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : (parts[0] || '');
     },
 

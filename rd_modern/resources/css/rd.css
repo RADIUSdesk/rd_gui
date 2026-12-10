@@ -735,6 +735,11 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-checklist .rd-check { margin:0; }
 .rd-hint.rd-err, .rd-hint.rd-err .x-innerhtml { color:var(--bad, #c62828); }
 
+/* ---- RADIUS → Realms → VLANs ---- */
+.rd-rvlan .rd-d-form .x-formpanel-body-el { padding:20px !important; }
+.rd-rvlan .rd-segwrap { margin-bottom:14px; }
+.rd-rvlan .rd-section-t { margin-top:18px; }
+
 /* ---- Nav rail: menu button, folded to icons (vcMain.setNavCollapsed) ---- */
 .rd-nav { transition:width .18s ease; overflow:hidden; }
 .rd-nav-still .rd-nav { transition:none; }
