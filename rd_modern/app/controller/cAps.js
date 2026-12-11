@@ -27,7 +27,8 @@ Ext.define('Rd.controller.cAps', {
         'Rd.model.mAp',
         'Rd.store.sAps',
         'Rd.view.aps.pnlApList',
-        'Rd.view.aps.pnlAp'
+        'Rd.view.aps.pnlAp',
+        'Rd.view.aps.pnlApConfigDevice'
     ],
 
     SECTION     : 'aps',
@@ -76,7 +77,7 @@ Ext.define('Rd.controller.cAps', {
         { id: 'vpn',        text: 'VPN tunnels',        icon: 'fa-key' },
         { id: 'commands',   text: 'Commands',           icon: 'fa-terminal' },
         { group: 'Configure' },
-        { id: 'device',     text: 'Device',             icon: 'fa-microchip' },
+        { id: 'device',     text: 'Device',             icon: 'fa-microchip', xtype: 'pnlApConfigDevice' },
         { id: 'vpn-setup',  text: 'VPN connections',    icon: 'fa-shield-alt' }
     ],
 
@@ -100,6 +101,7 @@ Ext.define('Rd.controller.cAps', {
             me.redirectTo(me.pageHash(apId), { replace: true });
             return;
         }
+        Rd.view.aps.pnlApDevice.hideIfOpen();
         page = main.showPage('pnlAp', me.NAV_ID);
         page.getController().showItem(parseInt(apId, 10), part);
     },

@@ -1,7 +1,7 @@
 /**
  * Controller of a Rd.view.common.pnlSidePage. The route gives the item and the screen; the
  * page keeps the screens of the item it shows (cards) and drops them when another item or
- * cloud is shown. The screens wait until the item's summary (read through its cloud-scoped
+ * cloud is shown, or when the page comes back from another one. The screens wait until the item's summary (read through its cloud-scoped
  * list) confirms the current cloud has it, since many backend calls answer for any id.
  *
  * Subclasses set:
@@ -19,7 +19,11 @@ Ext.define('Rd.view.common.vcSidePage', {
     NOUN    : 'item',
 
     init: function () {
-        Ext.on('rdcloudchange', this.onCloudChange, this);
+        var me = this;
+        Ext.on('rdcloudchange', me.onCloudChange, me);
+        // Back from another page (where the item may have changed, e.g. an AP deleted on its own
+        // page): the next showItem loads it afresh
+        me.getView().on('activate', function () { me.stale = true; });
     },
 
     destroy: function () {
@@ -39,7 +43,8 @@ Ext.define('Rd.view.common.vcSidePage', {
     /** The route picked an item and one of its screens. */
     showItem: function (id, part) {
         var me = this, S = Rd.util.Session;
-        if (me.shownId !== id || me.shownCloud !== S.cloudId) {
+        if (me.shownId !== id || me.shownCloud !== S.cloudId || me.stale) {
+            me.stale = false;
             me.dropCards();
             me.shownId = id;
             me.shownCloud = S.cloudId;

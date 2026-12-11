@@ -30,7 +30,8 @@ Ext.define('Rd.controller.cApProfiles', {
         'Rd.store.sApProfiles',
         'Rd.view.aps.pnlApProfiles',
         'Rd.view.aps.pnlApProfileAdd',
-        'Rd.view.aps.pnlApProfile'
+        'Rd.view.aps.pnlApProfile',
+        'Rd.view.aps.pnlApDevices'
     ],
 
     SECTION     : 'ap-profiles',
@@ -45,7 +46,18 @@ Ext.define('Rd.controller.cApProfiles', {
         urlMenu         : '/cake4/rd_cake/ap-profiles/menu_for_grid.json',
         urlSettingsView : '/cake4/rd_cake/ap-profiles/ap-profile-settings-view.json',
         urlSettingsEdit : '/cake4/rd_cake/ap-profiles/ap-profile-settings-edit.json',
-        urlAps          : '/cake4/rd_cake/aps/index.json'
+        urlAps          : '/cake4/rd_cake/aps/index.json',
+        urlApView       : '/cake4/rd_cake/ap-profiles/ap-profile-ap-view.json',
+        urlApAdd        : '/cake4/rd_cake/ap-profiles/ap-profile-ap-add.json',
+        urlApEdit       : '/cake4/rd_cake/ap-profiles/ap-profile-ap-edit.json',
+        urlModelRadios  : '/cake4/rd_cake/ap-profiles/advanced-settings-for-model.json',
+        urlStaticEntries: '/cake4/rd_cake/ap-profiles/static_entry_options.json',
+        urlOverrides    : '/cake4/rd_cake/ap-profiles/ap-static-entry-overrides-view.json',
+        urlExits        : '/cake4/rd_cake/ap-profiles/ap_profile_exits_index.json',
+        urlHardwares    : '/cake4/rd_cake/hardwares/ap-profiles-list.json',
+        urlMultiWan     : '/cake4/rd_cake/multi-wan-profiles/index-combo.json',
+        urlSchedules    : '/cake4/rd_cake/schedules/index-combo.json',
+        urlPasspoint    : '/cake4/rd_cake/passpoint-uplinks/index-combo.json'
     },
 
     routes: {
@@ -83,7 +95,7 @@ Ext.define('Rd.controller.cApProfiles', {
         { id: 'ssids',        text: 'SSIDs',             icon: 'fa-wifi' },
         { id: 'exits',        text: 'Exit points',       icon: 'fa-sign-out-alt' },
         { id: 'settings',     text: 'Common settings',   icon: 'fa-tools' },
-        { id: 'devices',      text: 'Devices',           icon: 'fa-microchip' }
+        { id: 'devices',      text: 'Devices',           icon: 'fa-microchip', xtype: 'pnlApDevices' }
     ],
 
     /** Classic's menu a screen sits in (for the "use the Classic GUI" pointer). */
@@ -109,6 +121,7 @@ Ext.define('Rd.controller.cApProfiles', {
             return;
         }
         Ext.ClassManager.get(me.DRAWER).hideIfOpen();
+        Rd.view.aps.pnlApDevice.hideIfOpen();
         page = main.showPage('pnlApProfile', me.SECTION);
         page.getController().showItem(parseInt(profileId, 10), part);
     },
@@ -174,5 +187,80 @@ Ext.define('Rd.controller.cApProfiles', {
         }).then(function (r) {
             return r.items || [];
         });
+    },
+
+    // ------------------------------------------------------------ Access points (Configure › Devices)
+
+    /**
+     * One AP with its settings flattened, as ap-profile-ap-view sends it (internet_connection and
+     * its wbw_ / wifi_ / qmi_ ... settings, radioN_*, static_entries[], network_id, tag_path).
+     */
+    ap: function (id) {
+        return Rd.util.Session.request(this.getUrlApView(), { ap_id: id }).then(function (r) {
+            var d = r.data || {};
+            d.static_entries = (d['static_entries[]'] || []).map(Number);
+            delete d['static_entries[]'];
+            return d;
+        });
+    },
+
+    /** The radios of a model: radio_count and radioN_* (the AP's own when apId is given, else the model's defaults). */
+    modelRadios: function (model, apId) {
+        var p = { model: model };
+        if (apId) { p.ap_id = apId; }
+        return Rd.util.Session.request(this.getUrlModelRadios(), p).then(function (r) {
+            return r.data || {};
+        });
+    },
+
+    /**
+     * The choices of the AP form: models, the profile's SSIDs an AP can add, the exits a Wi-Fi
+     * or LTE uplink can bridge its WAN port to, multi-WAN profiles, schedules and Passpoint
+     * uplinks (WPA-Enterprise Wi-Fi client).
+     */
+    apLists: function (profileId) {
+        var me = this, S = Rd.util.Session, none = function () { return []; }, items = function (r) { return r.items || []; };
+        if (!me.hardwares) {
+            me.hardwares = S.request(me.getUrlHardwares()).then(items, function () { me.hardwares = null; return []; });
+        }
+        return Ext.Promise.all([
+            me.hardwares,
+            S.request(me.getUrlStaticEntries(), { ap_profile_id: profileId }).then(items, none),
+            S.request(me.getUrlMultiWan()).then(items, none),
+            S.request(me.getUrlSchedules()).then(items, none),
+            S.request(me.getUrlExits(), { ap_profile_id: profileId, add_no_exit: true }).then(items, function () { return [{ id: 0, type: 'no_bridge', connects_with: [] }]; }),
+            S.request(me.getUrlPasspoint()).then(items, none)
+        ]).then(function (r) {
+            return { hardwares: r[0], entries: r[1], mwan: r[2], schedules: r[3], exits: r[4], passpoint: r[5] };
+        });
+    },
+
+    /**
+     * The override of one of the profile's SSIDs on an AP: { entry_name, check, ssid, key,
+     * show_key (the SSID has a key), vlan, show_vlan (its exit is a tagged bridge) }.
+     */
+    apOverride: function (apId, entryId) {
+        return Rd.util.Session.request(this.getUrlOverrides(), { ap_id: apId || 0, ap_profile_entry_id: entryId }).then(function (r) {
+            return r.data || {};
+        });
+    },
+
+    /** Switches of an AP that the backend reads as on when present. */
+    AP_CHECKS: ['enable_alerts', 'enable_overviews', 'enable_schedules', 'chk_no_controller'],
+
+    /**
+     * Add (no d.id) or edit an AP. d carries ap_profile_id (edit needs it; a different one would
+     * move the AP, which the backend does not do right yet, so the form keeps the AP's own).
+     */
+    saveAp: function (d) {
+        var me = this, p = {};
+        Ext.Object.each(d, function (k, v) {
+            if (me.AP_CHECKS.indexOf(k) !== -1) {
+                if (v) { p[k] = 1; }
+            } else if (v !== null && v !== undefined) {
+                p[k] = v;
+            }
+        });
+        return Rd.util.Session.request(d.id ? me.getUrlApEdit() : me.getUrlApAdd(), null, 'POST', p);
     }
 });

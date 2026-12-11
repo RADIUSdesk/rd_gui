@@ -26,7 +26,8 @@ Ext.define('Rd.controller.cUnknownNodes', {
         urlMenu     : '/cake4/rd_cake/unknown-nodes/menu-for-grid.json',
         urlDelete   : '/cake4/rd_cake/unknown-nodes/delete.json',
         urlRedirect : '/cake4/rd_cake/nodes/redirect_unknown.json',
-        urlMeshes   : '/cake4/rd_cake/meshes/index.json'
+        urlMeshes   : '/cake4/rd_cake/meshes/index.json',
+        urlProfiles : '/cake4/rd_cake/ap-profiles/index.json'
     },
 
     routes: {
@@ -48,6 +49,13 @@ Ext.define('Rd.controller.cUnknownNodes', {
     meshes: function () {
         return Rd.util.Session.request(this.getUrlMeshes(), { page: 1, start: 0, limit: 500, sort: 'name', dir: 'ASC' }).then(function (r) {
             return (r.items || []).map(function (m) { return { id: m.id, name: m.name, nodes: m.node_count || 0 }; });
+        });
+    },
+
+    /** The cloud's AP profiles for Add to AP profile: { id, name, aps }. */
+    apProfiles: function () {
+        return Rd.util.Session.request(this.getUrlProfiles(), { page: 1, start: 0, limit: 500, sort: 'name', dir: 'ASC' }).then(function (r) {
+            return (r.items || []).map(function (m) { return { id: m.id, name: m.name, nodes: m.ap_count || 0 }; });
         });
     }
 });
