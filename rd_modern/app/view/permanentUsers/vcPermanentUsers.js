@@ -9,7 +9,8 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
 
     requires: [
         'Rd.store.sPermanentUsers',
-        'Rd.view.permanentUsers.pnlPermanentUsersImport'
+        'Rd.view.permanentUsers.pnlPermanentUsersImport',
+        'Rd.view.permanentUsers.pnlPermanentUserPassword'
     ],
 
     STORE       : 'Rd.store.sPermanentUsers',
@@ -77,17 +78,17 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
         Rd.view.permanentUsers.pnlPermanentUser.open(null, this.store);
     },
 
-    /** Opens the user's drawer on the Status tab, where the password is set. */
     /** Classic's Import CSV window: a drawer over the list. */
     onImport: function () {
         Rd.view.permanentUsers.pnlPermanentUsersImport.open(this.getListStore());
     },
 
+    /** Classic's Password manager (for the front desk): the current password, and set a new one. */
     onPasswordSel: function () {
         var r = this.one();
-        if (!r) { return; }
-        Rd.view.permanentUsers.pnlPermanentUser.openTab = 'status';
-        this.redirectTo(this.api().itemHash(r.getId()));
+        if (r) {
+            Rd.view.permanentUsers.pnlPermanentUserPassword.open({ id: r.getId(), username: r.get('username') });
+        }
     },
 
     adminStateMenu: function () {

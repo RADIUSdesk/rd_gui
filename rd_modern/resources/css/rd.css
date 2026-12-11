@@ -788,3 +788,10 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-rtest-card .rd-section-t { margin:0 0 10px; }
 .rd-rtest-card .rd-dl { font-size:12.5px; }
 .rd-rtest-card .rd-dl dd { word-break:break-all; }
+
+/* ---------- Password manager (Permanent users → Password drawer) ---------- */
+.rd-pwman .rd-d-body > .x-body-el { display:flex; flex-direction:column; }
+.rd-pwman-cur { padding:10px 14px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface-2); color:var(--fg); font-size:20px; letter-spacing:.04em; word-break:break-all; user-select:all; min-height:46px; display:flex; align-items:center; }
+.rd-pwman-cur .rd-muted { font-family:var(--f-ui); font-size:13px; letter-spacing:0; user-select:none; }
+.rd-pwman-bad { font-family:var(--f-ui); font-size:13px; letter-spacing:0; color:var(--bad); }
+.rd-pwman .rd-pwrow + .rd-hint { margin-top:8px; }
