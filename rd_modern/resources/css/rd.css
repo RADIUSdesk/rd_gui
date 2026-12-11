@@ -923,3 +923,28 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-meshgroup + .x-button { margin:22px 0 0 8px !important; height:38px; }
 .rd-meshform-foot { border-top:1px solid var(--line); padding:10px 22px; background:var(--surface); }
 .rd-meshform-foot > .x-body-el { gap:10px; }
+
+/* MESHdesk: a mesh's entry points */
+.rd-entries > .x-body-el, .rd-entries .x-innerhtml { display:block; }
+.rd-entrylist { padding:6px 12px 12px; }
+.rd-entry-row { display:flex; align-items:center; gap:14px; padding:12px 10px; border-radius:var(--r-sm); cursor:pointer; outline:none; }
+.rd-entry-row + .rd-entry-row { border-top:1px solid var(--line); }
+.rd-entry-row:hover, .rd-entry-row:focus-visible { background:var(--surface-2); }
+.rd-entry-row .ic { width:34px; height:34px; flex:none; display:grid; place-items:center; border-radius:var(--r-sm); background:var(--accent-soft); color:var(--accent-ink); }
+.rd-entry-row .ic.open { background:var(--warn-soft); color:var(--warn); }
+.rd-entry-row .main { flex:1; min-width:0; }
+.rd-entry-row .n { font-weight:600; color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rd-entry-row .s { font-size:12.5px; color:var(--fg-3); margin-top:2px; }
+.rd-entry-row .tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.rd-entry-row .exit { flex:none; }
+.rd-entry-row .rd-iconbtn-raw { margin-left:0; color:var(--fg-3); }
+.rd-entry-row .rd-iconbtn-raw:hover { color:var(--bad); }
+@media (max-width:860px) { .rd-entry-row .exit { display:none; } }
+.rd-meshentry .rd-d-form .x-formpanel-body-el { padding:4px 20px 20px !important; }
+.rd-meshentry .rd-section-t { margin:22px 0 10px; }
+.rd-meshentry .rd-section-t:first-child { margin-top:12px; }
+.rd-entbox { margin-top:12px; }
+.rd-entbox .rd-switch:first-child { margin-top:0; }
+.rd-entbox .rd-form2 + .rd-switch, .rd-entbox .rd-switch + .rd-form2, .rd-meshentry .rd-form2 + .rd-switch { margin-top:12px; }
+.rd-meshentry .rd-switch + .rd-switch { margin-top:8px; }
+.rd-entbox .rd-hint { margin-top:6px; }

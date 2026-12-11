@@ -13,7 +13,8 @@ Ext.define('Rd.view.meshes.pnlMesh', {
         'Rd.view.meshes.vcMesh',
         'Rd.view.meshes.pnlMeshOverview',
         'Rd.view.meshes.pnlMeshGeneral',
-        'Rd.view.meshes.pnlMeshSettings'
+        'Rd.view.meshes.pnlMeshSettings',
+        'Rd.view.meshes.pnlMeshEntries'
     ],
 
     controller  : 'vcMesh',

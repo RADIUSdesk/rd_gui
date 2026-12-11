@@ -46,7 +46,16 @@ Ext.define('Rd.controller.cMeshes', {
         urlSettingsView : '/cake4/rd_cake/meshes/mesh-settings-view.json',
         urlSettingsEdit : '/cake4/rd_cake/meshes/mesh-settings-edit.json',
         urlGeneralEdit  : '/cake4/rd_cake/meshes/mesh-general-edit.json',
-        urlTree         : '/cake4/rd_cake/clouds/index.json'
+        urlTree         : '/cake4/rd_cake/clouds/index.json',
+        urlEntries      : '/cake4/rd_cake/meshes/mesh_entries_index.json',
+        urlEntryView    : '/cake4/rd_cake/meshes/mesh-entry-view.json',
+        urlEntryAdd     : '/cake4/rd_cake/meshes/mesh-entry-add.json',
+        urlEntryEdit    : '/cake4/rd_cake/meshes/mesh-entry-edit.json',
+        urlEntryDelete  : '/cake4/rd_cake/meshes/mesh_entry_delete.json',
+        urlEncryptions  : '/cake4/rd_cake/meshes/encryption_options.json',
+        urlPpskGroups   : '/cake4/rd_cake/private-psks/index-combo.json',
+        urlPasspoint    : '/cake4/rd_cake/passpoint-profiles/index-combo.json',
+        urlRealms       : '/cake4/rd_cake/realms/index-cloud.json'
     },
 
     routes: {
@@ -86,7 +95,7 @@ Ext.define('Rd.controller.cMeshes', {
         { id: 'map',          text: 'Map',               icon: 'fa-map-marked-alt' },
         { group: 'Configure' },
         { id: 'general',      text: 'General',           icon: 'fa-cogs', xtype: 'pnlMeshGeneral' },
-        { id: 'entries',      text: 'Entry points',      icon: 'fa-sign-in-alt' },
+        { id: 'entries',      text: 'Entry points',      icon: 'fa-sign-in-alt', xtype: 'pnlMeshEntries' },
         { id: 'settings',     text: 'Mesh settings',     icon: 'fa-network-wired', xtype: 'pnlMeshSettings' },
         { id: 'exits',        text: 'Exit points',       icon: 'fa-sign-out-alt' },
         { id: 'node-settings', text: 'Node settings',    icon: 'fa-tools' },
@@ -113,6 +122,7 @@ Ext.define('Rd.controller.cMeshes', {
             return;
         }
         Ext.ClassManager.get(me.DRAWER).hideIfOpen();
+        if (Rd.view.meshes.pnlMeshEntry) { Rd.view.meshes.pnlMeshEntry.hideIfOpen(); }
         page = main.showPage('pnlMesh', me.SECTION);
         page.getController().showMesh(parseInt(meshId, 10), part);
     },
@@ -206,6 +216,66 @@ Ext.define('Rd.controller.cMeshes', {
         }).then(function (lists) {
             return [].concat.apply([], lists);
         });
+    },
+
+    /** The SSIDs (entry points) of a mesh: [{ id, name, encryption, frequency_band, hidden, ... }]. */
+    entries: function (meshId) {
+        return Rd.util.Session.request(this.getUrlEntries(), { mesh_id: meshId }).then(function (r) {
+            return r.items || [];
+        });
+    },
+
+    /** One entry point, with its schedule (when it has one) as the 30 minute slots Classic edits. */
+    entry: function (id) {
+        return Rd.util.Session.request(this.getUrlEntryView(), { entry_id: id }).then(function (r) {
+            return r.data || {};
+        });
+    },
+
+    /**
+     * Add (no d.id) or edit an entry point. d holds the fields as the backend names them; the
+     * check boxes are sent only when on (the backend treats any value as on).
+     */
+    ENTRY_CHECKS: ['hidden', 'isolate', 'apply_to_all', 'accounting', 'auto_nasid', 'chk_maxassoc', 'hotspot2_enable', 'ieee802r', 'ft_pskgenerate_local', 'chk_schedule'],
+
+    saveEntry: function (d) {
+        var me = this, out = {};
+        Ext.Object.each(d, function (k, v) {
+            if (me.ENTRY_CHECKS.indexOf(k) !== -1) {
+                if (v) { out[k] = k; }
+            } else if (v !== null && v !== undefined) {
+                out[k] = v;
+            }
+        });
+        return Rd.util.Session.request(d.id ? me.getUrlEntryEdit() : me.getUrlEntryAdd(), null, 'POST', out);
+    },
+
+    deleteEntries: function (ids) {
+        return Rd.util.Session.request(this.getUrlEntryDelete(), null, 'POST', ids.map(function (id) { return { id: id }; }));
+    },
+
+    /** The choices of the entry point form. Each list is loaded once per cloud. */
+    entryLists: function () {
+        var me = this, S = Rd.util.Session, key = S.cloudId, items = function (r) {
+            return (r.items || []).filter(function (i) { return i.id !== 0 && i.id !== '0'; });
+        };
+        if (!me.lists || me.lists.cloud !== key) {
+            me.lists = {
+                cloud   : key,
+                promise : Ext.Promise.all([
+                    S.request(me.getUrlEncryptions()).then(items),
+                    S.request(me.getUrlPpskGroups()).then(items, function () { return []; }),
+                    S.request(me.getUrlPasspoint()).then(items, function () { return []; }),
+                    S.request(me.getUrlRealms(), { all_option: false }).then(items, function () { return []; })
+                ]).then(function (r) {
+                    return { encryption: r[0], ppsk: r[1], passpoint: r[2], realms: r[3] };
+                }, function (err) {
+                    me.lists = null;
+                    throw err;
+                })
+            };
+        }
+        return me.lists.promise;
     },
 
     /** Nodes and neighbour links of a mesh: { nodes: [{ data }], edges: [{ data }] }. */

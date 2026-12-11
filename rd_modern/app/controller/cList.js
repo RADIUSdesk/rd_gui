@@ -185,7 +185,8 @@ Ext.define('Rd.controller.cList', {
     statics: {
         /** Drawer classes of every list page (filled by the subclasses), plus the shared ones. */
         drawers: ['Rd.view.common.pnlUsageSheet', 'Rd.view.common.pnlRadiusTest', 'Rd.view.permanentUsers.pnlPermanentUsersImport',
-                  'Rd.view.permanentUsers.pnlPermanentUserPassword', 'Rd.view.devices.pnlDevice', 'Rd.view.topUps.pnlTopUpAdd'],
+                  'Rd.view.permanentUsers.pnlPermanentUserPassword', 'Rd.view.devices.pnlDevice', 'Rd.view.topUps.pnlTopUpAdd',
+                  'Rd.view.meshes.pnlMeshEntry'],
 
         /** Store filters as the Classic grid sends them in a URL (filter=[{property, field, operator, value}]). */
         filterParam: function (filters) {
