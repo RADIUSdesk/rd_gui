@@ -259,6 +259,8 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 .rd-ucell { display:flex; align-items:center; gap:10px; }
 .rd-ucell .n { font-weight:500; line-height:1.25; }
 .rd-ucell .e { font-size:12px; color:var(--fg-3); }
+.rd-ucell > div:last-child { min-width:0; }
+.rd-ucell .n, .rd-ucell .e { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 /* Phone cards */
 .rd-cards, .rd-cards > .x-body-el { background:var(--surface) !important; }
@@ -800,3 +802,16 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-pwman-cur .rd-muted { font-family:var(--f-ui); font-size:13px; letter-spacing:0; user-select:none; }
 .rd-pwman-bad { font-family:var(--f-ui); font-size:13px; letter-spacing:0; color:var(--bad); }
 .rd-pwman .rd-pwrow + .rd-hint { margin-top:8px; }
+
+/* ---- Top-ups / Transaction history: tabs in the page head ---- */
+.rd-subtabs { display:flex; gap:4px; margin-top:12px; }
+.rd-subtabs a { padding:5px 12px; border-radius:999px; font-size:12.5px; font-weight:500; color:var(--fg-2); text-decoration:none; border:1px solid var(--line); background:var(--surface); }
+.rd-subtabs a:hover { color:var(--fg); border-color:var(--line-strong); }
+.rd-subtabs a.on { background:var(--accent-soft); color:var(--accent-ink); border-color:transparent; }
+/* New top-up: type picker, full width */
+.rd-topup-type.x-segmentedbutton { margin-bottom:12px; }
+.rd-topup-type .x-button { flex:1 1 0; min-height:32px; }
+.rd-topup-type .x-button .x-icon-el { color:inherit; font-size:12px; }
+/* A text field as a toolbar chip (BYOD Owner) */
+.rd-chip.rd-chip-text .x-input-el { cursor:text; min-width:48px; }
+.rd-chip.rd-chip-text .x-cleartrigger { width:18px; }

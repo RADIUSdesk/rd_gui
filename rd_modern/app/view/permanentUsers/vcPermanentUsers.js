@@ -25,8 +25,8 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
         upload      : { place: 'head', text: 'Import CSV',    icon: 'fa-upload',     fn: 'onImport' },
         csv         : { place: 'head', text: 'Export CSV',    icon: 'fa-download',   fn: 'onExport' },
         // BYOD and Top-ups open their own screens (Classic launchers): no selection needed
-        byod        : { place: 'head', text: 'BYOD',          icon: 'fa-tablet-alt', todo: true },
-        topup       : { place: 'head', text: 'Top-ups',       icon: 'fa-coins',      todo: true },
+        byod        : { place: 'head', text: 'BYOD',          icon: 'fa-tablet-alt', fn: 'onByod' },
+        topup       : { place: 'head', text: 'Top-ups',       icon: 'fa-coins',      fn: 'onTopUps' },
         add         : { place: 'head', text: 'Add user',      icon: 'fa-plus',       fn: 'onAdd', cls: 'primary' },
         edit        : { place: 'bulk', text: 'Edit',          icon: 'fa-pen',        fn: 'onEditSel', single: true },
         password    : { place: 'bulk', text: 'Password',      icon: 'fa-lock',       fn: 'onPasswordSel', single: true },
@@ -77,6 +77,15 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
 
     onAdd: function () {
         Rd.view.permanentUsers.pnlPermanentUser.open(null, this.store);
+    },
+
+    /** Classic's BYOD and Top-ups launchers: their own pages under Permanent users. */
+    onByod: function () {
+        this.redirectTo(Rd.getApplication().getController('cDevices').listHash());
+    },
+
+    onTopUps: function () {
+        this.redirectTo(Rd.getApplication().getController('cTopUps').listHash());
     },
 
     /** Classic's Import CSV window: a drawer over the list. */
