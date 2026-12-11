@@ -1104,3 +1104,27 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-meshcmd-row .reply { display:none; margin:8px 0 0; padding:8px 10px; background:var(--surface-2); border-radius:var(--r-sm); font-family:var(--f-mono); font-size:12px; color:var(--fg); white-space:pre-wrap; max-height:260px; overflow:auto; }
 .rd-meshcmd-row.open .reply { display:block; }
 .rd-meshcmd-row.open .more i { transform:rotate(180deg); }
+
+/* ---- Mesh exit point drawer ---- */
+.rd-exittypes .x-innerhtml { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.rd-drawer.is-phone .rd-exittypes .x-innerhtml { grid-template-columns:1fr; }
+.rd-exittype { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--line); border-radius:var(--r-sm); cursor:pointer; outline:none; background:var(--surface); }
+.rd-exittype:hover { border-color:var(--line-strong); }
+.rd-exittype:focus-visible { box-shadow:0 0 0 2px var(--accent-soft); border-color:var(--accent); }
+.rd-exittype.on { border-color:var(--accent); background:var(--accent-soft); }
+.rd-exittype > i { width:18px; margin-top:2px; color:var(--fg-3); text-align:center; }
+.rd-exittype.on > i { color:var(--accent); }
+.rd-exittype .n { font-weight:500; color:var(--fg); font-size:13px; }
+.rd-exittype .s { font-size:11.5px; color:var(--fg-3); line-height:1.35; margin-top:2px; }
+.rd-exitserves .x-innerhtml { display:flex; flex-wrap:wrap; gap:6px; }
+.rd-exitserves .rd-hint { flex:1 0 100%; margin:0 0 4px; }
+.rd-exitserves { margin-top:8px; }
+.rd-pick { display:inline-flex; align-items:center; gap:6px; padding:4px 12px 4px 10px; border:1px dashed var(--line-strong); border-radius:999px; font-size:12.5px; color:var(--fg-2); cursor:pointer; outline:none; user-select:none; }
+.rd-pick i { font-size:10px; color:var(--fg-3); }
+.rd-pick:hover { color:var(--fg); }
+.rd-pick:focus-visible { box-shadow:0 0 0 2px var(--accent-soft); }
+.rd-pick.on { border-style:solid; border-color:transparent; background:var(--accent-soft); color:var(--fg); }
+.rd-pick.on i { color:var(--accent); }
+.rd-meshexit .rd-switch { margin-top:8px; }
+.rd-exitwarn { margin:12px 16px 0; padding:10px 12px; border-radius:var(--r-sm); background:var(--warn-soft, rgba(217,119,6,.12)); color:var(--fg); font-size:13px; }
+.rd-exitwarn i { color:var(--warn, #d97706); margin-right:4px; }

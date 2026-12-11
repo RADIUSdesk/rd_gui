@@ -69,7 +69,19 @@ Ext.define('Rd.controller.cMeshes', {
         urlRestart      : '/cake4/rd_cake/mesh-reports/restart_nodes.json',
         urlNodeActions  : '/cake4/rd_cake/node-actions/index.json',
         urlNodeActionAdd: '/cake4/rd_cake/node-actions/add.json',
-        urlCommands     : '/cake4/rd_cake/predefined-commands/index-combo.json'
+        urlCommands     : '/cake4/rd_cake/predefined-commands/index-combo.json',
+        urlExits        : '/cake4/rd_cake/meshes/mesh_exits_index.json',
+        urlExitView     : '/cake4/rd_cake/meshes/mesh_exit_view.json',
+        urlExitAdd      : '/cake4/rd_cake/meshes/mesh-exit-add.json',
+        urlExitEdit     : '/cake4/rd_cake/meshes/mesh-exit-edit.json',
+        urlExitDelete   : '/cake4/rd_cake/meshes/mesh_exit_delete.json',
+        urlExitDefaults : '/cake4/rd_cake/meshes/mesh-exit-add_defaults.json',
+        urlExitEntries  : '/cake4/rd_cake/meshes/mesh_entry_points.json',
+        urlExitUpstream : '/cake4/rd_cake/meshes/mesh_exit_upstream_list.json',
+        urlSqm          : '/cake4/rd_cake/sqm-profiles/index-combo.json',
+        urlOpenVpn      : '/cake4/rd_cake/openvpn-servers/index.json',
+        urlAccel        : '/cake4/rd_cake/accel-profiles/index.json',
+        urlLoginPages   : '/cake4/rd_cake/dynamic-details/index.json'
     },
 
     routes: {
@@ -111,7 +123,7 @@ Ext.define('Rd.controller.cMeshes', {
         { id: 'general',      text: 'General',           icon: 'fa-cogs', xtype: 'pnlMeshGeneral' },
         { id: 'entries',      text: 'Entry points',      icon: 'fa-sign-in-alt', xtype: 'pnlMeshEntries' },
         { id: 'settings',     text: 'Mesh settings',     icon: 'fa-network-wired', xtype: 'pnlMeshSettings' },
-        { id: 'exits',        text: 'Exit points',       icon: 'fa-sign-out-alt' },
+        { id: 'exits',        text: 'Exit points',       icon: 'fa-sign-out-alt', xtype: 'pnlMeshExits' },
         { id: 'node-settings', text: 'Node settings',    icon: 'fa-tools' },
         { id: 'nodes',        text: 'Nodes',             icon: 'fa-sitemap' }
     ],
@@ -136,7 +148,7 @@ Ext.define('Rd.controller.cMeshes', {
             return;
         }
         Ext.ClassManager.get(me.DRAWER).hideIfOpen();
-        ['pnlMeshEntry', 'pnlMeshDevice', 'pnlMeshNodeCmd'].forEach(function (c) {
+        ['pnlMeshEntry', 'pnlMeshExit', 'pnlMeshDevice', 'pnlMeshNodeCmd'].forEach(function (c) {
             if (Rd.view.meshes[c]) { Rd.view.meshes[c].hideIfOpen(); }
         });
         page = main.showPage('pnlMesh', me.SECTION);
@@ -292,6 +304,90 @@ Ext.define('Rd.controller.cMeshes', {
             };
         }
         return me.lists.promise;
+    },
+
+    /** The exit points of a mesh: [{ id, type, vlan, connects_with: [{ name }], firewall / SQM profile }]. */
+    exits: function (meshId) {
+        return Rd.util.Session.request(this.getUrlExits(), { mesh_id: meshId }).then(function (r) {
+            return r.items || [];
+        });
+    },
+
+    /** One exit point: its own fields, entry_points (ids; 0 is LAN), and its captive portal, NAT or PPPoE settings. */
+    exit: function (id) {
+        return Rd.util.Session.request(this.getUrlExitView(), { exit_id: id }).then(function (r) {
+            return r.data || {};
+        });
+    },
+
+    /** The captive portal defaults of the server (Classic's add window loads them). */
+    exitDefaults: function () {
+        return Rd.util.Session.request(this.getUrlExitDefaults()).then(function (r) {
+            return r.data || {};
+        }, function () { return {}; });
+    },
+
+    /**
+     * What an exit point can connect with: the entry points no other exit uses yet (plus the
+     * exit's own), LAN (id 0) and dynamic VLANs (negative ids). [{ id, name }]
+     */
+    exitEntryPoints: function (meshId, exitId) {
+        var p = { mesh_id: meshId };
+        if (exitId) { p.exit_id = exitId; }
+        return Rd.util.Session.request(this.getUrlExitEntries(), p).then(function (r) {
+            return r.items || [];
+        });
+    },
+
+    /** Check boxes of an exit point: sent only when on (the backend reads any value as on). */
+    EXIT_CHECKS: ['auto_detect', 'apply_firewall_profile', 'apply_sqm_profile', 'collect_network_stats', 'auto_dynamic_client', 'auto_login_page',
+        'swap_octets', 'mac_auth', 'proxy_enable', 'dns_manual', 'uamanydns', 'dnsparanoia', 'softflowd_enabled', 'nat_ignore'],
+
+    /** Add (no d.id) or edit an exit point; entry_points and realm_ids go as arrays (JSON), as Classic's form sends them. */
+    saveExit: function (d) {
+        var me = this, out = {};
+        Ext.Object.each(d, function (k, v) {
+            if (me.EXIT_CHECKS.indexOf(k) !== -1) {
+                if (v) { out[k] = 1; }
+            } else if (v !== null && v !== undefined) {
+                out[k] = v;
+            }
+        });
+        return Rd.util.Session.request(d.id ? me.getUrlExitEdit() : me.getUrlExitAdd(), null, 'POST', out);
+    },
+
+    deleteExits: function (ids) {
+        return Rd.util.Session.request(this.getUrlExitDelete(), null, 'POST', ids.map(function (id) { return { id: id }; }));
+    },
+
+    /** The choices of the exit point form (profiles, servers, login pages, realms); loaded once per cloud. */
+    exitLists: function () {
+        var me = this, S = Rd.util.Session, key = S.cloudId, items = function (r) {
+            return (r.items || []).filter(function (i) { return i.id !== 0 && i.id !== '0'; }).map(function (i) { return { id: i.id, name: i.name }; });
+        }, none = function () { return []; };
+        if (!me.exitListCache || me.exitListCache.cloud !== key) {
+            me.exitListCache = {
+                cloud   : key,
+                promise : Ext.Promise.all([
+                    S.request(me.getUrlFirewall()).then(items, none),
+                    S.request(me.getUrlSqm()).then(items, none),
+                    S.request(me.getUrlOpenVpn()).then(items, none),
+                    S.request(me.getUrlAccel()).then(items, none),
+                    S.request(me.getUrlLoginPages()).then(items, none),
+                    S.request(me.getUrlRealms(), { all_option: false }).then(items, none)
+                ]).then(function (r) {
+                    return { firewall: r[0], sqm: r[1], openvpn: r[2], accel: r[3], pages: r[4], realms: r[5] };
+                })
+            };
+        }
+        return me.exitListCache.promise;
+    },
+
+    /** Upstream interfaces for a captive portal: LAN (0) and the mesh's layer 3 VLAN exits. */
+    exitUpstreams: function (meshId) {
+        return Rd.util.Session.request(this.getUrlExitUpstream(), { mesh_id: meshId }).then(function (r) {
+            return r.items || [];
+        }, function () { return [{ id: 0, name: 'LAN (Ethernet0)' }]; });
     },
 
     // ------------------------------------------------------------ Monitor
