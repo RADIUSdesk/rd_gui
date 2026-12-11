@@ -71,6 +71,7 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
 
     /** Share of the last 24 hours the node was up (0–100), or null without history. */
     availability: function (n) {
+        if (n.state === 'never') { return null; }      // The backend paints a never seen node as down all day
         var p = n.uptimhistpct || [], up = parseFloat(p[0]) || 0, down = parseFloat(p[1]) || 0;
         return up + down ? Math.min(100, Math.round(up / (up + down) * 100)) : null;
     },
@@ -78,6 +79,7 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
     /** The last 24 hours as a strip: 10 is up, -10 down (10 minute slots), 0 padding. */
     histHtml: function (n) {
         var h = (n.dayuptimehist || []).filter(function (v) { return v !== 0; }), a = this.availability(n);
+        if (n.state === 'never') { return '<span class="rd-muted">Not seen yet</span>'; }
         if (!h.length) { return '<span class="rd-muted">No history</span>'; }
         return '<span class="rd-mon-hist" title="Last 24 hours, 10 minutes a slot' + (a !== null ? ': up ' + a + '%' : '') + '">' + h.map(function (v) {
             return '<i class="' + (v > 0 ? 'up' : 'down') + '"></i>';
@@ -185,7 +187,7 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
         var me = this, U = Rd.util.Ui, names = me.names(ids);
         if (!ids.length) { return; }
         U.confirm('Restart', 'Restart <b>' + U.esc(names.join(', ')) + '</b>? ' + (ids.length === 1 ? 'It goes' : 'They go') +
-            ' offline for a minute or two, and the clients on ' + (ids.length === 1 ? 'it' : 'them') + ' with ' + (ids.length === 1 ? 'it' : 'them') + '.', function (b) {
+            ' offline for a minute or two, and so do the clients on ' + (ids.length === 1 ? 'it' : 'them') + '.', function (b) {
             if (b !== 'yes') { return; }
             me.api().restartNodes(me.meshId(), ids).then(function () {
                 U.toast('Restart sent to ' + names.join(', '));

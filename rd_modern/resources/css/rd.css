@@ -1092,7 +1092,8 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-meshdev-note i { color:var(--ok); }
 
 /* Node command drawer */
-.rd-meshcmd-body > .x-body-el { padding:4px 20px 24px; }
+.rd-meshcmd-body > .x-body-el { padding:14px 20px 24px; }
+.rd-meshcmd-body .rd-section-t:first-child { margin-top:0; }
 .rd-meshcmd-body .rd-seg { margin-bottom:12px; }
 .rd-meshcmd-row { border:1px solid var(--line); border-radius:var(--r-sm); padding:8px 10px; margin-bottom:8px; }
 .rd-meshcmd-row.has-reply { cursor:pointer; }

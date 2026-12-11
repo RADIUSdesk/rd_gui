@@ -114,9 +114,10 @@ Ext.define('Rd.view.meshes.vcMeshDevice', {
 
     onScopeChange: function () {
         var cloud = this.lookup('scope').getValue() === 'cloud_wide';
-        this.lookup('scopeHint').setHtml(cloud ?
+        this.lookup('scopeHint').setHtml((cloud ?
             '<i class="x-fa fa-exclamation-triangle"></i> Applies on every mesh and AP profile of this cloud: their nodes and access points all get the change.' :
-            'Applies on the nodes of this mesh only.');
+            'Applies on the nodes of this mesh only.') +
+            '<br>A device has one of block, speed limit or firewall: applying one replaces the other.');
         this.lookup('scopeHint').toggleCls('warn', cloud);
     },
 
@@ -158,6 +159,11 @@ Ext.define('Rd.view.meshes.vcMeshDevice', {
         me.api().macAction(o.meshId, what, me.d.mac, data).then(function () {
             if (me.destroyed) { return; }
             btn.enable();
+            if (what !== 'alias') {
+                // The backend keeps one of block / limit / firewall per device and mesh (or cloud): it
+                // removes the others before it saves, and a remove takes them all away
+                me.d.block_flag = me.d.limit_flag = me.d.firewall_flag = false;
+            }
             done(me.d);
             me.fillActions();
             me.render(me.report ? me.report.device_info || null : null);

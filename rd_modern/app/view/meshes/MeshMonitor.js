@@ -176,7 +176,7 @@ Ext.define('Rd.view.meshes.MeshMonitor', {
                     reference   : ref + 'Empty',
                     cls         : 'rd-ug-empty',
                     hidden      : true,
-                    html        : '<div><b>No data in this span</b><br>Try 24 hours or 7 days.</div>'
+                    html        : '<div><b>No data in this span</b><br>Pick a longer span, if there is one.</div>'
                 }]
             };
         },

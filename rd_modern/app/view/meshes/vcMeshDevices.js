@@ -58,8 +58,11 @@ Ext.define('Rd.view.meshes.vcMeshDevices', {
         me.busy(true);
         Ext.Promise.all([
             api.devices(id, me.by, span),
-            api.usage(id, { by: me.by, span: span, entryId: me.filterId, nodeId: me.filterId }),
-            me.loadChoices()
+            // With no SSID / node to filter on, usage-for-ssid filters on nothing and sums every
+            // mesh on the server: ask only when there is something
+            me.loadChoices().then(function (choices) {
+                return choices.length ? api.usage(id, { by: me.by, span: span, entryId: me.filterId, nodeId: me.filterId }) : {};
+            })
         ]).then(function (r) {
             if (me.destroyed || me.token !== token) { return; }
             me.busy(false);
