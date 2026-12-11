@@ -14,7 +14,11 @@ Ext.define('Rd.view.meshes.pnlMesh', {
         'Rd.view.meshes.pnlMeshOverview',
         'Rd.view.meshes.pnlMeshGeneral',
         'Rd.view.meshes.pnlMeshSettings',
-        'Rd.view.meshes.pnlMeshEntries'
+        'Rd.view.meshes.pnlMeshEntries',
+        'Rd.view.meshes.pnlMeshSsidDevices',
+        'Rd.view.meshes.pnlMeshNodeDevices',
+        'Rd.view.meshes.pnlMeshNodeNodes',
+        'Rd.view.meshes.pnlMeshNodeDetails'
     ],
 
     controller  : 'vcMesh',

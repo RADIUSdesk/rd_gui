@@ -55,7 +55,21 @@ Ext.define('Rd.controller.cMeshes', {
         urlEncryptions  : '/cake4/rd_cake/meshes/encryption_options.json',
         urlPpskGroups   : '/cake4/rd_cake/private-psks/index-combo.json',
         urlPasspoint    : '/cake4/rd_cake/passpoint-profiles/index-combo.json',
-        urlRealms       : '/cake4/rd_cake/realms/index-cloud.json'
+        urlRealms       : '/cake4/rd_cake/realms/index-cloud.json',
+        urlViewEntries  : '/cake4/rd_cake/mesh-reports/view_entries.json',
+        urlViewNodes    : '/cake4/rd_cake/mesh-reports/view_nodes.json',
+        urlViewNodeNodes: '/cake4/rd_cake/mesh-reports/view_node_nodes.json',
+        urlNodeDetails  : '/cake4/rd_cake/mesh-reports/view_node_details.json',
+        urlUsage        : '/cake4/rd_cake/wifi-charts/usage-for-ssid.json',
+        urlMacAlias     : '/cake4/rd_cake/wifi-charts/edit-mac-alias.json',
+        urlMacLimit     : '/cake4/rd_cake/wifi-charts/edit-mac-limit.json',
+        urlMacBlock     : '/cake4/rd_cake/wifi-charts/edit-mac-block.json',
+        urlMacFirewall  : '/cake4/rd_cake/wifi-charts/edit-mac-firewall.json',
+        urlFirewall     : '/cake4/rd_cake/firewall-profiles/index-combo.json',
+        urlRestart      : '/cake4/rd_cake/mesh-reports/restart_nodes.json',
+        urlNodeActions  : '/cake4/rd_cake/node-actions/index.json',
+        urlNodeActionAdd: '/cake4/rd_cake/node-actions/add.json',
+        urlCommands     : '/cake4/rd_cake/predefined-commands/index-combo.json'
     },
 
     routes: {
@@ -88,10 +102,10 @@ Ext.define('Rd.controller.cMeshes', {
     PARTS: [
         { group: 'Monitor' },
         { id: 'overview',     text: 'Overview',          icon: 'fa-th-large', xtype: 'pnlMeshOverview' },
-        { id: 'ssid-devices', text: 'SSID ↔ Device',     icon: 'fa-wifi' },
-        { id: 'node-devices', text: 'Node ↔ Device',     icon: 'fa-broadcast-tower' },
-        { id: 'node-nodes',   text: 'Node ↔ Nodes',      icon: 'fa-project-diagram' },
-        { id: 'node-details', text: 'Nodes',             icon: 'fa-sitemap' },
+        { id: 'ssid-devices', text: 'SSID ↔ Device',     icon: 'fa-wifi', xtype: 'pnlMeshSsidDevices' },
+        { id: 'node-devices', text: 'Node ↔ Device',     icon: 'fa-broadcast-tower', xtype: 'pnlMeshNodeDevices' },
+        { id: 'node-nodes',   text: 'Node ↔ Nodes',      icon: 'fa-project-diagram', xtype: 'pnlMeshNodeNodes' },
+        { id: 'node-details', text: 'Nodes',             icon: 'fa-sitemap', xtype: 'pnlMeshNodeDetails' },
         { id: 'map',          text: 'Map',               icon: 'fa-map-marked-alt' },
         { group: 'Configure' },
         { id: 'general',      text: 'General',           icon: 'fa-cogs', xtype: 'pnlMeshGeneral' },
@@ -122,7 +136,9 @@ Ext.define('Rd.controller.cMeshes', {
             return;
         }
         Ext.ClassManager.get(me.DRAWER).hideIfOpen();
-        if (Rd.view.meshes.pnlMeshEntry) { Rd.view.meshes.pnlMeshEntry.hideIfOpen(); }
+        ['pnlMeshEntry', 'pnlMeshDevice', 'pnlMeshNodeCmd'].forEach(function (c) {
+            if (Rd.view.meshes[c]) { Rd.view.meshes[c].hideIfOpen(); }
+        });
         page = main.showPage('pnlMesh', me.SECTION);
         page.getController().showMesh(parseInt(meshId, 10), part);
     },
@@ -278,7 +294,119 @@ Ext.define('Rd.controller.cMeshes', {
         return me.lists.promise;
     },
 
+    // ------------------------------------------------------------ Monitor
+
+    /**
+     * Devices of a mesh seen in the span (hour, day, week): one row per device and SSID
+     * (by 'ssid') or per device and node (by 'node'), with data, signal, latest rates and the
+     * block / limit / firewall flags.
+     */
+    devices: function (meshId, by, span) {
+        return Rd.util.Session.request(by === 'node' ? this.getUrlViewNodes() : this.getUrlViewEntries(), { mesh_id: meshId, timespan: span }).then(function (r) {
+            return r.items || [];
+        });
+    },
+
+    /** Links between the nodes in the span: one row per node and peer it heard. */
+    nodeLinks: function (meshId, span) {
+        return Rd.util.Session.request(this.getUrlViewNodeNodes(), { mesh_id: meshId, timespan: span }).then(function (r) {
+            return r.items || [];
+        });
+    },
+
+    /** Every node of a mesh with its system details, load, uptime history and last command. */
+    nodeDetails: function (meshId) {
+        return Rd.util.Session.request(this.getUrlNodeDetails(), { mesh_id: meshId }).then(function (r) {
+            return (r.items || []).map(function (n) {
+                delete n.node_actions;      // The whole command history of the node: the page asks for it per node
+                delete n.node_systems;
+                return n;
+            });
+        });
+    },
+
+    /**
+     * Data use over the span (graph, totals, top ten; node_data by node; device_info for a MAC).
+     * o: { by: 'ssid' | 'node', span, entryId, nodeId, mac }; -1 is every SSID / node.
+     */
+    usage: function (meshId, o) {
+        var p = {
+            type        : o.by === 'node' ? 'mesh_nodes' : 'mesh_entries',
+            span        : o.span,
+            mesh_id     : meshId,
+            timezone_id : Rd.util.Session.timezoneId(),
+            mac         : o.mac || false
+        };
+        if (o.by === 'node') {
+            p.node_id = o.nodeId || -1;
+        } else {
+            p.mesh_entry_id = o.entryId || -1;
+        }
+        return Rd.util.Session.request(this.getUrlUsage(), p).then(function (r) {
+            return r.data || {};
+        });
+    },
+
+    /**
+     * Alias, speed limit, block or firewall for one device (Classic's winMeshEditMac*).
+     * what: alias | limit | block | firewall; d: the fields of that form (scope, remove_*, …).
+     */
+    macAction: function (meshId, what, mac, d) {
+        var url = { alias: this.getUrlMacAlias(), limit: this.getUrlMacLimit(), block: this.getUrlMacBlock(), firewall: this.getUrlMacFirewall() }[what];
+        return Rd.util.Session.request(url, null, 'POST', Ext.apply({ mesh_id: meshId, mac: mac, cloud_id: Rd.util.Session.cloudId }, d));
+    },
+
+    firewallProfiles: function () {
+        return Rd.util.Session.request(this.getUrlFirewall()).then(function (r) {
+            return (r.items || []).filter(function (i) { return i.id !== 0 && i.id !== '0'; });
+        });
+    },
+
+    /** Restart nodes: sent to them straight away (MQTT) or with their next heartbeat. */
+    restartNodes: function (meshId, ids) {
+        return Rd.util.Session.request(this.getUrlRestart(), null, 'POST', { mesh_id: meshId, nodes: ids.map(function (id) { return { id: id }; }) });
+    },
+
+    /** The commands sent to a node, newest first. */
+    nodeActions: function (nodeId, limit) {
+        return Rd.util.Session.request(this.getUrlNodeActions(), {
+            node_id : nodeId,
+            page    : 1,
+            start   : 0,
+            limit   : limit || 25,
+            sort    : Ext.encode([{ property: 'id', direction: 'DESC' }])
+        }).then(function (r) {
+            return { items: r.items || [], total: r.totalCount || 0 };
+        });
+    },
+
+    /**
+     * Queue a command on nodes. d: { action: execute | execute_and_reply | predefined_command,
+     * command, predefined_command_id }. The backend takes the node ids as numbered keys.
+     */
+    runCommand: function (ids, d) {
+        var body = Ext.apply({}, d);
+        ids.forEach(function (id, i) { body[i] = id; });
+        return Rd.util.Session.request(this.getUrlNodeActionAdd(), null, 'POST', body);
+    },
+
+    predefinedCommands: function () {
+        return Rd.util.Session.request(this.getUrlCommands()).then(function (r) {
+            return r.items || [];
+        }, function () { return []; });
+    },
+
     /** Nodes and neighbour links of a mesh: { nodes: [{ data }], edges: [{ data }] }. */
+    /** The nodes of a mesh, light: [{ id, name, state: up | down | never }] (from the overview report). */
+    meshNodes: function (meshId) {
+        return this.overview(meshId).then(function (r) {
+            return r.nodes.map(function (n) {
+                var d = n.data || {};
+                return { id: d.id, name: d.name || ('Node ' + d.id), state: d.color === 'green' ? 'up' : d.color === 'orange' ? 'down' : 'never' };
+            });
+        });
+    },
+
     overview: function (meshId) {
         return Rd.util.Session.request(this.getUrlOverview(), { mesh_id: meshId }).then(function (r) {
             var it = r.items || {};
