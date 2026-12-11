@@ -50,7 +50,7 @@ Ext.define('Rd.view.meshes.vcMeshNode', {
         return this.lookup('form').down('field[name=' + name + ']');
     },
 
-    start: function (meshId, nodeId, onSaved) {
+    start: function (meshId, nodeId, onSaved, preset) {
         var me = this, view = me.getView(), api = me.api();
         me.meshId = meshId;
         me.nodeId = nodeId;
@@ -59,7 +59,8 @@ Ext.define('Rd.view.meshes.vcMeshNode', {
         me.radios = null;
         me.lookup('discard').hide();
         me.setDirty(false);
-        me.renderHead(nodeId ? 'Node' : 'New node');
+        me.preset = nodeId ? null : preset || null;
+        me.renderHead(nodeId ? 'Node' : 'New node', me.preset && me.preset.rdSub);
         me.lookup('saveBtn').setText(nodeId ? 'Save' : 'Add node');
         me.lookup('saveBtn').disable();
         view.show();
@@ -76,7 +77,7 @@ Ext.define('Rd.view.meshes.vcMeshNode', {
             return (d ? api.modelRadios(d.hardware, nodeId) : Ext.Promise.resolve(null)).then(function (radios) {
                 if (me.destroyed || me.nodeId !== nodeId) { return; }
                 view.setMasked(false);
-                me.fill(d ? Ext.apply({}, d) : Ext.apply({}, me.DEFAULTS), radios);
+                me.fill(d ? Ext.apply({}, d) : Ext.apply({}, me.preset, me.DEFAULTS), radios);
                 me.lookup('saveBtn').enable();
                 if (!nodeId) {
                     Ext.defer(function () { var f = me.field('name'); if (f && !f.destroyed) { f.focus(); } }, 300);
@@ -137,7 +138,7 @@ Ext.define('Rd.view.meshes.vcMeshNode', {
         me.renderEntries();
         me.sync();
         hw = me.model(d.hardware);
-        me.renderHead(me.nodeId ? d.name : 'New node', me.nodeId ? (hw ? hw.name : d.hardware) + (d.ip ? ' · ' + d.ip : '') : 'Add a node by its MAC address', hw && hw.photo_file_name);
+        me.renderHead(me.nodeId ? d.name : 'New node', me.nodeId ? (hw ? hw.name : d.hardware) + (d.ip ? ' · ' + d.ip : '') : (me.preset && me.preset.rdSub) || 'Add a node by its MAC address', hw && hw.photo_file_name);
         me.filling = false;
         me.setDirty(false);
     },

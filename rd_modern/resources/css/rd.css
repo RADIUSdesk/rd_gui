@@ -230,7 +230,7 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 .rd-chip .x-trigger { width:18px; color:var(--fg-3); background:transparent; }
 .rd-bulk { gap:8px; padding:8px 16px; background:var(--accent-soft); color:var(--accent-ink); border-bottom:1px solid var(--line); font-weight:500; }
 .rd-bulk-count { margin-right:4px; }
-.rd-bulk .rd-btn.x-button:not(.ghost) { background:var(--surface); }
+.rd-bulk .rd-btn.x-button:not(.ghost):not(.primary) { background:var(--surface); }
 .rd-tfoot { gap:8px; padding:10px 16px; color:var(--fg-3); font-size:12.5px; border-top:1px solid var(--line); }
 
 /* Grid skin */
@@ -1180,3 +1180,11 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-phone .rd-mapside { display:none; }
 :root[data-theme="dark"] .rd-maplbl { color:#e4eaf5; text-shadow:0 0 3px #000, 0 0 3px #000, 0 0 3px #000; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rd-maplbl { color:#e4eaf5; text-shadow:0 0 3px #000, 0 0 3px #000, 0 0 3px #000; } }
+
+/* ---- All mesh nodes / Unknown nodes ---- */
+.rd-day { display:inline-flex; align-items:center; gap:8px; }
+.rd-day svg { border-radius:3px; overflow:hidden; background:var(--surface-2); }
+.rd-day rect.up { fill:var(--ok); } .rd-day rect.down { fill:var(--warn); }
+.rd-day .pct { font-size:12px; color:var(--fg-2); font-variant-numeric:tabular-nums; min-width:34px; }
+.rd-link { color:var(--accent-ink); text-decoration:none; } .rd-link:hover { text-decoration:underline; }
+.rd-two { display:flex; flex-direction:column; line-height:1.3; } .rd-two .e { font-size:12px; color:var(--fg-3); }

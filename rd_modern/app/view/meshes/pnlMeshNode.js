@@ -17,13 +17,14 @@ Ext.define('Rd.view.meshes.pnlMeshNode', {
     ],
 
     statics: {
-        open: function (meshId, nodeId, onSaved) {
+        /** preset (new node only): values to start from, e.g. the MAC of an unknown node; rdSub: line under the title. */
+        open: function (meshId, nodeId, onSaved, preset) {
             var d = this.instance;
             if (!d || d.destroyed) {
                 d = this.instance = Ext.create('Rd.view.meshes.pnlMeshNode');
                 Ext.Viewport.add(d);
             }
-            d.getController().start(meshId, nodeId, onSaved);
+            d.getController().start(meshId, nodeId, onSaved, preset);
             return d;
         },
 

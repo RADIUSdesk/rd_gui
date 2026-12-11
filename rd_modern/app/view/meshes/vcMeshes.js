@@ -1,6 +1,6 @@
 /**
  * Mesh networks list. Shared list behaviour is in Rd.view.common.vcList; this adds New mesh,
- * Open and Delete. A row tap opens the mesh's own page. Classic's Edit, Map and Blocked
+ * Open and Delete, and the way to Mesh nodes and Unknown nodes. A row tap opens the mesh's own page. Classic's Edit, Map and Blocked
  * devices are still Classic only.
  */
 Ext.define('Rd.view.meshes.vcMeshes', {
@@ -20,6 +20,8 @@ Ext.define('Rd.view.meshes.vcMeshes', {
     SEARCH_FIELD: 'name',
 
     ACTIONS: {
+        nodes   : { place: 'head', text: 'Mesh nodes', icon: 'fa-sitemap',  fn: 'onNodes' },
+        unknown : { place: 'head', text: 'Unknown nodes', icon: 'fa-question-circle', fn: 'onUnknown' },
         add     : { place: 'head', text: 'New mesh', icon: 'fa-plus',        fn: 'onAdd', cls: 'primary' },
         view    : { place: 'bulk', text: 'Open',     icon: 'fa-search',      fn: 'onOpen', single: true },
         edit    : { place: 'bulk', text: 'Edit',     icon: 'fa-pen',         todo: true },
@@ -33,6 +35,23 @@ Ext.define('Rd.view.meshes.vcMeshes', {
         var U = Rd.util.Ui;
         return '<div class="rd-crumb">' + U.esc(Rd.util.Session.cloudName || '') + '</div><h1>' + U.esc(this.TITLE) + '</h1>' +
             '<p>' + this.countHtml(total) + ' · MESHdesk networks and their nodes</p>';
+    },
+
+    /** Mesh nodes and Unknown nodes are always there (pages of their own, as Classic's tabs). */
+    renderActions: function (rights) {
+        if (rights) {
+            var ids = ['nodes', 'unknown'].concat(rights.ids);
+            rights = Ext.apply({}, { ids: ids, has: function (id) { return ids.indexOf(id) !== -1; } }, rights);
+        }
+        this.callParent([rights]);
+    },
+
+    onNodes: function () {
+        this.redirectTo(Rd.getApplication().getController('cMeshNodeLists').listHash());
+    },
+
+    onUnknown: function () {
+        this.redirectTo(Rd.getApplication().getController('cUnknownNodes').listHash());
     },
 
     onAdd: function () {

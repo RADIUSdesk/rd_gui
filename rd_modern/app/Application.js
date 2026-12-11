@@ -122,6 +122,8 @@ Ext.define('Rd.Application', {
         'cTopUps',
         'cTopUpTransactions',
         'cMeshes',
+        'cMeshNodeLists',
+        'cUnknownNodes',
         'cSettings'
     ],
 
