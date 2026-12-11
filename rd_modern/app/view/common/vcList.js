@@ -18,7 +18,8 @@ Ext.define('Rd.view.common.vcList', {
     extend  : 'Ext.app.ViewController',
 
     requires: [
-        'Rd.view.common.pnlUsageSheet'
+        'Rd.view.common.pnlUsageSheet',
+        'Rd.view.common.pnlRadiusTest'
     ],
 
     STORE       : null,

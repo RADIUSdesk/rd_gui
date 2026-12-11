@@ -28,7 +28,7 @@ Ext.define('Rd.view.vouchers.vcVouchers', {
         password    : { place: 'bulk', text: 'Password',      icon: 'fa-lock',       fn: 'onPasswordSel', single: true },
         email       : { place: 'bulk', text: 'Email details', icon: 'fa-envelope',   fn: 'onEmailSel', single: true },
         pdfSel      : { place: 'bulk', text: 'PDF',           icon: 'fa-file-pdf',   fn: 'onPdf' },
-        test_radius : { place: 'bulk', text: 'Test RADIUS',   icon: 'fa-heartbeat',  todo: true },
+        test_radius : { place: 'bulk', text: 'Test RADIUS',   icon: 'fa-heartbeat',  fn: 'onTestRadius', single: true },
         graph       : { place: 'bulk', text: 'Graphs',        icon: 'fa-chart-bar',  fn: 'onGraph', single: true },
         'delete'    : { place: 'bulk', text: 'Delete',        icon: 'fa-trash',      fn: 'onBulkDelete', cls: 'danger' }
     },
@@ -96,6 +96,14 @@ Ext.define('Rd.view.vouchers.vcVouchers', {
         var r = this.one();
         if (r) {
             Rd.view.common.pnlUsageSheet.open({ graphType: 'voucher', item: r.get('name'), title: r.get('name'), sub: 'Voucher · usage', icon: 'ticket', mono: true });
+        }
+    },
+
+    /** Classic's RADIUS client window, for the selected voucher. */
+    onTestRadius: function () {
+        var r = this.one();
+        if (r) {
+            Rd.view.common.pnlRadiusTest.open({ userType: 'voucher', id: r.getId(), name: r.get('name') });
         }
     },
 

@@ -114,6 +114,9 @@ Ext.define('Rd.Application', {
         'cActivityMonitor',
         'cAuthData',
         'cImportFailures',
+        'cDevices',
+        'cTopUps',
+        'cTopUpTransactions',
         'cSettings'
     ],
 

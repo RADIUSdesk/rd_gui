@@ -11,6 +11,28 @@ Ext.define('Rd.util.Ui', {
         terminated  : ['bad',  'Terminated']
     },
 
+    /**
+     * "Online …" / "Offline …" with a dot. Online, the dot takes the admin state's colour as in
+     * Classic (active green, suspended orange, terminated red, expired blue), so users who are
+     * online while blocked stand out. stale: the NAS stopped sending accounting updates.
+     */
+    SEEN: {
+        active      : ['active',     'Online and active'],
+        suspended   : ['suspended',  'Online while suspended'],
+        terminated  : ['terminated', 'Online while terminated'],
+        expired     : ['expired',    'Online while expired']
+    },
+
+    seen: function (online, span, state, stale) {
+        var s = this.SEEN[String(state || 'active').toLowerCase()] || this.SEEN.active, tip;
+        if (!online) {
+            return '<span class="rd-seen" title="Offline"><span class="rd-dot"></span>Offline ' + this.esc(span || '') + '</span>';
+        }
+        tip = s[1] + (stale ? ' · no accounting update for a while: the session may be stale' : '');
+        return '<span class="rd-seen on ' + s[0] + (stale ? ' stale' : '') + '" title="' + this.esc(tip) + '"><span class="rd-dot"></span>' +
+            (stale ? '<i class="x-fa fa-exclamation rd-stale-ic"></i>' : '') + 'Online ' + this.esc(span || '') + '</span>';
+    },
+
     esc: function (s) {
         return Ext.String.htmlEncode(s === null || s === undefined ? '' : String(s));
     },

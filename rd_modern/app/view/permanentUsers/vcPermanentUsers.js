@@ -9,7 +9,8 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
 
     requires: [
         'Rd.store.sPermanentUsers',
-        'Rd.view.permanentUsers.pnlPermanentUsersImport'
+        'Rd.view.permanentUsers.pnlPermanentUsersImport',
+        'Rd.view.permanentUsers.pnlPermanentUserPassword'
     ],
 
     STORE       : 'Rd.store.sPermanentUsers',
@@ -23,15 +24,16 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
     ACTIONS: {
         upload      : { place: 'head', text: 'Import CSV',    icon: 'fa-upload',     fn: 'onImport' },
         csv         : { place: 'head', text: 'Export CSV',    icon: 'fa-download',   fn: 'onExport' },
+        // BYOD and Top-ups open their own screens (Classic launchers): no selection needed
+        byod        : { place: 'head', text: 'BYOD',          icon: 'fa-tablet-alt', fn: 'onByod' },
+        topup       : { place: 'head', text: 'Top-ups',       icon: 'fa-coins',      fn: 'onTopUps' },
         add         : { place: 'head', text: 'Add user',      icon: 'fa-plus',       fn: 'onAdd', cls: 'primary' },
         edit        : { place: 'bulk', text: 'Edit',          icon: 'fa-pen',        fn: 'onEditSel', single: true },
         password    : { place: 'bulk', text: 'Password',      icon: 'fa-lock',       fn: 'onPasswordSel', single: true },
         email       : { place: 'bulk', text: 'Email details', icon: 'fa-envelope',   fn: 'onEmailSel', single: true },
         admin_state : { place: 'bulk', text: 'Admin state',   icon: 'fa-user-shield', menu: 'adminStateMenu' },
-        test_radius : { place: 'bulk', text: 'Test RADIUS',   icon: 'fa-heartbeat',  todo: true },
+        test_radius : { place: 'bulk', text: 'Test RADIUS',   icon: 'fa-heartbeat',  fn: 'onTestRadius', single: true },
         graph       : { place: 'bulk', text: 'Graphs',        icon: 'fa-chart-bar',  fn: 'onGraph', single: true },
-        byod        : { place: 'bulk', text: 'BYOD',          icon: 'fa-tablet-alt', todo: true },
-        topup       : { place: 'bulk', text: 'Top-ups',       icon: 'fa-coins',      todo: true },
         'delete'    : { place: 'bulk', text: 'Delete',        icon: 'fa-trash',      fn: 'onBulkDelete', cls: 'danger' }
     },
 
@@ -77,17 +79,26 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
         Rd.view.permanentUsers.pnlPermanentUser.open(null, this.store);
     },
 
-    /** Opens the user's drawer on the Status tab, where the password is set. */
+    /** Classic's BYOD and Top-ups launchers: their own pages under Permanent users. */
+    onByod: function () {
+        this.redirectTo(Rd.getApplication().getController('cDevices').listHash());
+    },
+
+    onTopUps: function () {
+        this.redirectTo(Rd.getApplication().getController('cTopUps').listHash());
+    },
+
     /** Classic's Import CSV window: a drawer over the list. */
     onImport: function () {
         Rd.view.permanentUsers.pnlPermanentUsersImport.open(this.getListStore());
     },
 
+    /** Classic's Password manager (for the front desk): the current password, and set a new one. */
     onPasswordSel: function () {
         var r = this.one();
-        if (!r) { return; }
-        Rd.view.permanentUsers.pnlPermanentUser.openTab = 'status';
-        this.redirectTo(this.api().itemHash(r.getId()));
+        if (r) {
+            Rd.view.permanentUsers.pnlPermanentUserPassword.open({ id: r.getId(), username: r.get('username') });
+        }
     },
 
     adminStateMenu: function () {
@@ -121,6 +132,14 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
         var r = this.one();
         if (r) {
             Rd.view.common.pnlUsageSheet.open({ graphType: 'permanent', item: r.get('username'), title: r.get('username'), sub: 'Permanent user · usage', icon: 'users', mono: false });
+        }
+    },
+
+    /** Classic's RADIUS client window, for the selected user. */
+    onTestRadius: function () {
+        var r = this.one();
+        if (r) {
+            Rd.view.common.pnlRadiusTest.open({ userType: 'permanent', id: r.getId(), name: r.get('username') });
         }
     },
 

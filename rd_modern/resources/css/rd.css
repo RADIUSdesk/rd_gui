@@ -38,6 +38,9 @@ html, body, .x-viewport, .x-body { background:var(--bg); }
 body, .x-body, .x-component, .x-button, .x-input-el, .x-gridcell, .x-gridcolumn, .x-tab, .x-boundlist, .x-tip, .x-menuitem {
   font-family:var(--f-ui) !important; -webkit-font-smoothing:antialiased;
 }
+/* Glyphs written as <i class="x-fa ..."> in our own HTML inherit the browser's italic for <i>,
+   which the icon font then renders slanted (Font Awesome's own .fa sets this; .x-fa does not). */
+.x-fa { font-style:normal; }
 .x-body { color:var(--fg); font-size:14px; line-height:1.45; }
 .rd-boot { position:fixed; inset:0; display:grid; place-content:center; justify-items:center; gap:12px; background:var(--bg); color:var(--fg-2); font:14px var(--f-ui); }
 .rd-boot .mark { width:36px; height:36px; border-radius:10px; background:var(--accent); animation:rdpulse 1s ease-in-out infinite alternate; }
@@ -256,6 +259,8 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 .rd-ucell { display:flex; align-items:center; gap:10px; }
 .rd-ucell .n { font-weight:500; line-height:1.25; }
 .rd-ucell .e { font-size:12px; color:var(--fg-3); }
+.rd-ucell > div:last-child { min-width:0; }
+.rd-ucell .n, .rd-ucell .e { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 /* Phone cards */
 .rd-cards, .rd-cards > .x-body-el { background:var(--surface) !important; }
@@ -383,7 +388,9 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 .rd-userbtn.x-button .x-text-el { font-size:13.5px; color:var(--fg-2); }
 .rd-pwrow { gap:10px; }
 .rd-pwrow > .x-body-el { gap:10px; }
-.rd-pwrow .rd-btn.x-button { margin-bottom:1px; }
+/* A button beside a field with its label on top: line it up with the input box (label 22px, input 38px) */
+.rd-fieldbtn > .x-body-el > .x-button { margin-top:22px; height:38px; flex:none; }
+.rd-secret > .x-body-el { gap:8px; }
 .rd-field.x-textareafield .x-input-wrap-el { height:auto; }
 .rd-field.x-textareafield .x-input-el { height:auto; line-height:1.45; padding:8px 10px; min-height:72px; }
 
@@ -480,7 +487,10 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 /* Triton's focus box is an ::after border inside the button; replaced by the soft ring above */
 .rd-app .x-button::after, .rd-drawer .x-button::after, .rd-login .x-button::after, .x-messagebox .x-button::after, .rd-btn.x-button::after { display:none !important; }
 /* ---- Rights-based actions (menu-for-grid) ---- */
-.rd-actions > .x-body-el { gap:8px; }
+.rd-actions > .x-body-el { gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+/* When the header buttons don't fit beside the title, they move to a line of their own under it */
+.rd-pagehead > .x-body-el { flex-wrap:wrap; row-gap:10px; }
+.rd-pagehead > .x-body-el > .x-component:first-child { min-width:240px; }
 .rd-bulk-actions > .x-body-el { gap:6px; }
 .rd-bulk .rd-btn.x-button { min-height:30px; }
 .rd-btn.rd-todo.x-button { opacity:.55; border-style:dashed; }
@@ -518,10 +528,24 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 .rd-cchip .x-fa:hover { opacity:1; background:rgba(127,127,127,.18); }
 /* Last seen */
 .rd-seen { display:inline-flex; align-items:center; gap:6px; color:var(--fg-2); }
-.rd-seen .rd-dot { width:7px; height:7px; border-radius:50%; background:var(--fg-3); }
+/* Offline: a hollow ring. Online: a filled dot in the admin state's colour (Classic: active green,
+   suspended orange, terminated red, expired blue) with a soft halo so it shows on light rows too. */
+.rd-seen { --seen:var(--ok); --stale:#7c3aed; }
+.rd-seen .rd-dot { width:11px; height:11px; border-radius:50%; background:transparent; box-shadow:inset 0 0 0 2px var(--fg-3); }
 .rd-seen.on { color:var(--fg); }
-.rd-seen.on .rd-dot { background:var(--ok, #16a34a); }
-.rd-seen.stale .rd-dot { background:var(--warn, #d97706); }
+.rd-seen.on .rd-dot { background:var(--seen); box-shadow:0 0 0 3px color-mix(in srgb, var(--seen) 22%, transparent); margin:0 2px; }
+.rd-seen.suspended { --seen:#e67e00; }
+.rd-seen.terminated { --seen:#d92d20; }
+.rd-seen.expired { --seen:#2563eb; }
+.rd-seen .rd-stale-ic { color:var(--stale); font-size:12px; margin-left:-2px; }
+:root[data-theme="dark"] .rd-seen { --stale:#b794f6; }
+:root[data-theme="dark"] .rd-seen.suspended { --seen:#f5a524; }
+:root[data-theme="dark"] .rd-seen.terminated { --seen:#f2564a; }
+:root[data-theme="dark"] .rd-seen.expired { --seen:#5b93f5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rd-seen { --stale:#b794f6; }
+  :root:not([data-theme="light"]) .rd-seen.suspended { --seen:#f5a524; }
+  :root:not([data-theme="light"]) .rd-seen.terminated { --seen:#f2564a; }
+  :root:not([data-theme="light"]) .rd-seen.expired { --seen:#5b93f5; } }
 .rd-sub { font-size:11.5px; color:var(--fg-3); margin-top:2px; }
 .rd-grid .x-gridcell.mono .x-body-el, .rd-grid .mono .x-inner-el { font-family:var(--f-mono); font-size:12.5px; }
 /* Date picker (filter dialog, drawer dates) */
@@ -680,7 +704,7 @@ a.rd-link { cursor:pointer; }
 .rd-rules .rd-rule { padding:12px 14px 2px; border:1px solid var(--line); border-radius:var(--r-md); margin:0 0 12px; background:var(--surface); }
 .rd-rule .rd-form2 { margin:12px 0; }
 .rd-rule .rd-form2 .rd-form2 { margin:0; }
-.rd-rule .rd-rule-del { margin:0 0 4px 8px; }
+.rd-rule .rd-rule-del { margin-left:8px; width:38px; }
 .rd-rules.x-disabled { opacity:.5; }
 .rd-ctable { width:100%; border-collapse:collapse; font-size:13px; }
 .rd-ctable th { text-align:left; font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--fg-3); padding:6px 8px; border-bottom:1px solid var(--line); }
@@ -772,3 +796,36 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-nav-collapsed .rd-nav-group { font-size:0; padding:0; height:1px; background:var(--line); margin:10px 6px; }
 .rd-nav-collapsed .rd-nav-link { justify-content:center; padding:10px; }
 .rd-nav-collapsed.rd-wl .rd-brand .x-innerhtml { padding:0; }
+
+/* ---------- RADIUS client (Test RADIUS drawer) ---------- */
+.rd-rtest .rd-d-body > .x-body-el { display:flex; flex-direction:column; gap:16px; }
+.rd-rtest .rd-form2 > .x-body-el { margin:0; }
+.rd-rtest-intro { font-size:13px; color:var(--fg-2); line-height:1.55; padding:12px 14px; border-radius:var(--r-md); background:var(--surface-2); }
+.rd-rtest-intro .rd-hint { margin-top:6px; }
+.rd-rtest-result .rd-imp-status { margin-bottom:14px; }
+.rd-rtest-card { border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:var(--r-md); padding:12px 14px; margin-bottom:12px; }
+.rd-rtest-card.ok { border-left-color:var(--ok); }
+.rd-rtest-card.bad { border-left-color:var(--bad); }
+.rd-rtest-card .rd-section-t { margin:0 0 10px; }
+.rd-rtest-card .rd-dl { font-size:12.5px; }
+.rd-rtest-card .rd-dl dd { word-break:break-all; }
+
+/* ---------- Password manager (Permanent users → Password drawer) ---------- */
+.rd-pwman .rd-d-body > .x-body-el { display:flex; flex-direction:column; }
+.rd-pwman-cur { padding:10px 14px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface-2); color:var(--fg); font-size:20px; letter-spacing:.04em; word-break:break-all; user-select:all; min-height:46px; display:flex; align-items:center; }
+.rd-pwman-cur .rd-muted { font-family:var(--f-ui); font-size:13px; letter-spacing:0; user-select:none; }
+.rd-pwman-bad { font-family:var(--f-ui); font-size:13px; letter-spacing:0; color:var(--bad); }
+.rd-pwman .rd-pwrow + .rd-hint { margin-top:8px; }
+
+/* ---- Top-ups / Transaction history: tabs in the page head ---- */
+.rd-subtabs { display:flex; gap:4px; margin-top:12px; }
+.rd-subtabs a { padding:5px 12px; border-radius:999px; font-size:12.5px; font-weight:500; color:var(--fg-2); text-decoration:none; border:1px solid var(--line); background:var(--surface); }
+.rd-subtabs a:hover { color:var(--fg); border-color:var(--line-strong); }
+.rd-subtabs a.on { background:var(--accent-soft); color:var(--accent-ink); border-color:transparent; }
+/* New top-up: type picker, full width */
+.rd-topup-type.x-segmentedbutton { margin-bottom:12px; }
+.rd-topup-type .x-button { flex:1 1 0; min-height:32px; }
+.rd-topup-type .x-button .x-icon-el { color:inherit; font-size:12px; }
+/* A text field as a toolbar chip (BYOD Owner) */
+.rd-chip.rd-chip-text .x-input-el { cursor:text; min-width:48px; }
+.rd-chip.rd-chip-text .x-cleartrigger { width:18px; }

@@ -18,9 +18,8 @@ Ext.define('Rd.view.activityMonitor.gridRadaccts', {
         stopTime: function (v, r) {
             var U = Rd.util.Ui;
             if (r.get('active')) {
-                return '<span class="rd-seen on' + (r.get('stale') ? ' stale' : '') + '"' +
-                    (r.get('stale') ? ' title="No accounting update for a while: the session may be stale"' : '') +
-                    '><span class="rd-dot"></span>Online ' + U.esc(r.get('online_human') || '') + '</span>';
+                // pu_admin_state is there with "More info" (permanent users only)
+                return U.seen(true, r.get('online_human'), r.get('pu_admin_state'), r.get('stale'));
             }
             return v ? '<span class="num">' + U.esc(v) + '</span>' : '';
         },

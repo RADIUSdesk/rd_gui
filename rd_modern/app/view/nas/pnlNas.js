@@ -149,8 +149,8 @@ Ext.define('Rd.view.nas.pnlNas', {
                         maxLength       : 32
                     }, {
                         xtype           : 'container',
-                        cls             : 'full rd-secret',
-                        layout          : { type: 'hbox', align: 'end' },
+                        cls             : 'full rd-secret rd-fieldbtn',
+                        layout          : { type: 'hbox', align: 'start' },
                         items: [{
                             xtype           : 'passwordfield',
                             name            : 'secret',
@@ -173,7 +173,6 @@ Ext.define('Rd.view.nas.pnlNas', {
                             cls     : 'rd-btn',
                             iconCls : 'x-fa fa-random',
                             text    : 'Generate',
-                            margin  : '0 0 0 8',
                             handler : 'onGenerate'
                         }]
                     }, sel('type', 'Type', [{ text: 'Other', value: 'other' }], { reference: 'type', listeners: { change: 'onTypeChange' } }), {

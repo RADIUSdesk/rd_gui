@@ -29,6 +29,7 @@ Ext.define('Rd.controller.cPermanentUsers', {
         urlViewPersonal     : '/cake4/rd_cake/permanent-users/view-personal-info.json',
         urlEditPersonal     : '/cake4/rd_cake/permanent-users/edit-personal-info.json',
         urlChangePassword   : '/cake4/rd_cake/permanent-users/change-password.json',
+        urlViewPassword     : '/cake4/rd_cake/permanent-users/view-password.json',
         urlChangeAdminState : '/cake4/rd_cake/permanent-users/change-admin-state.json',
         urlEmail            : '/cake4/rd_cake/permanent-users/email-user-details.json',
         urlMenu             : '/cake4/rd_cake/permanent-users/menu-for-grid.json',
@@ -124,6 +125,11 @@ Ext.define('Rd.controller.cPermanentUsers', {
     /** Same call as Classic's winUserEmailDetail: mails the user's username and password. */
     emailDetails: function (id, email, message) {
         return Rd.util.Session.request(this.getUrlEmail(), { id: id, email: email, message: message || '' }, 'POST');
+    },
+
+    /** Classic's Password manager: { value (false when none is stored), activate, expire (m/d/Y or false) }. */
+    viewPassword: function (id) {
+        return Rd.util.Session.request(this.getUrlViewPassword(), { user_id: id });
     },
 
     changePassword: function (id, password) {
