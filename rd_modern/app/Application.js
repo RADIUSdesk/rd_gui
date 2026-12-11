@@ -33,6 +33,10 @@
  *   #profile-components                       RADIUS profile components in the current cloud
  *   #cloud/:cloudId/profile-components        RADIUS profile components in a given cloud
  *   #cloud/:cloudId/profile-components/:id    ... with that component's drawer open
+ *   #meshes                         MESHdesk mesh networks in the current cloud
+ *   #cloud/:cloudId/meshes          mesh networks in a given cloud
+ *   #cloud/:cloudId/meshes/:meshId          one mesh on its own page (Overview)
+ *   #cloud/:cloudId/meshes/:meshId/:part    ... another screen of that mesh's menu
  *   #settings                       your own settings (drawer over the current page)
  *
  * Every route except #login is guarded: without a valid token the app remembers the
@@ -117,6 +121,9 @@ Ext.define('Rd.Application', {
         'cDevices',
         'cTopUps',
         'cTopUpTransactions',
+        'cMeshes',
+        'cMeshNodeLists',
+        'cUnknownNodes',
         'cSettings'
     ],
 
