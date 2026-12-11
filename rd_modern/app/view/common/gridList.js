@@ -75,10 +75,8 @@ Ext.define('Rd.view.common.gridList', {
         /** Renderers shared by the list grids. */
         lastSeen: function (v, r) {
             var U = Rd.util.Ui, ls = r.get('last_seen') || {}, out;
-            if (ls.status === 'online') {
-                out = '<span class="rd-seen on' + (ls.stale ? ' stale' : '') + '"><span class="rd-dot"></span>Online ' + U.esc(ls.span || '') + '</span>';
-            } else if (ls.status === 'offline') {
-                out = '<span class="rd-seen"><span class="rd-dot"></span>Offline ' + U.esc(ls.span || '') + '</span>';
+            if (ls.status === 'online' || ls.status === 'offline') {
+                out = U.seen(ls.status === 'online', ls.span, r.get('admin_state'), ls.stale);
             } else {
                 out = '<span class="rd-muted">Never</span>';
             }

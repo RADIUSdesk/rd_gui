@@ -130,17 +130,8 @@ Ext.define('Rd.view.permanentUsers.gridPermanentUsers', {
         width       : 190,
         rdFilter    : { type: 'date' },
         cell        : { encodeHtml: false },
-        renderer    : function (v, r) {
-            var U = Rd.util.Ui, ls = r.get('last_seen') || {}, out;
-            if (ls.status === 'online') {
-                out = '<span class="rd-seen on' + (ls.stale ? ' stale' : '') + '"><span class="rd-dot"></span>Online ' + U.esc(ls.span || '') + '</span>';
-            } else if (ls.status === 'offline') {
-                out = '<span class="rd-seen"><span class="rd-dot"></span>Offline ' + U.esc(ls.span || '') + '</span>';
-            } else {
-                out = '<span class="rd-muted">Never</span>';
-            }
-            return out + (v ? '<div class="rd-sub num">' + U.esc(U.fmtDate(v, 'j M Y H:i')) + '</div>' : '');
-        }
+        // Online: the dot has the admin state's colour (as in Classic)
+        renderer    : function (v, r) { return Rd.view.common.gridList.lastSeen(v, r); }
     }, {
         text        : 'Last accepted',
         dataIndex   : 'last_accept_time',
