@@ -70,6 +70,20 @@ Ext.define('Rd.controller.cMeshes', {
         urlNodeActions  : '/cake4/rd_cake/node-actions/index.json',
         urlNodeActionAdd: '/cake4/rd_cake/node-actions/add.json',
         urlCommands     : '/cake4/rd_cake/predefined-commands/index-combo.json',
+        urlNodeSetView  : '/cake4/rd_cake/meshes/node-common-settings-view.json',
+        urlNodeSetEdit  : '/cake4/rd_cake/meshes/node-common-settings-edit.json',
+        urlEthBridge    : '/cake4/rd_cake/meshes/mesh_exit_view_eth_br.json',
+        urlCountries    : '/cake4/rd_cake/utilities/countries-index.json',
+        urlSchedules    : '/cake4/rd_cake/schedules/index-combo.json',
+        urlNodesIndex   : '/cake4/rd_cake/meshes/mesh-nodes-index.json',
+        urlNodeView     : '/cake4/rd_cake/meshes/mesh-node-view.json',
+        urlNodeAdd      : '/cake4/rd_cake/meshes/mesh-node-add.json',
+        urlNodeEdit     : '/cake4/rd_cake/meshes/mesh-node-edit.json',
+        urlNodeDelete   : '/cake4/rd_cake/meshes/mesh-node-delete.json',
+        urlModelRadios  : '/cake4/rd_cake/meshes/advanced_settings_for_model.json',
+        urlStaticEntries: '/cake4/rd_cake/meshes/static_entry_options.json',
+        urlHardwares    : '/cake4/rd_cake/hardwares/meshes_list.json',
+        urlMultiWan     : '/cake4/rd_cake/multi-wan-profiles/index-combo.json',
         urlExits        : '/cake4/rd_cake/meshes/mesh_exits_index.json',
         urlExitView     : '/cake4/rd_cake/meshes/mesh_exit_view.json',
         urlExitAdd      : '/cake4/rd_cake/meshes/mesh-exit-add.json',
@@ -124,8 +138,8 @@ Ext.define('Rd.controller.cMeshes', {
         { id: 'entries',      text: 'Entry points',      icon: 'fa-sign-in-alt', xtype: 'pnlMeshEntries' },
         { id: 'settings',     text: 'Mesh settings',     icon: 'fa-network-wired', xtype: 'pnlMeshSettings' },
         { id: 'exits',        text: 'Exit points',       icon: 'fa-sign-out-alt', xtype: 'pnlMeshExits' },
-        { id: 'node-settings', text: 'Node settings',    icon: 'fa-tools' },
-        { id: 'nodes',        text: 'Nodes',             icon: 'fa-sitemap' }
+        { id: 'node-settings', text: 'Node settings',    icon: 'fa-tools', xtype: 'pnlMeshNodeSettings' },
+        { id: 'nodes',        text: 'Nodes',             icon: 'fa-sitemap', xtype: 'pnlMeshNodes' }
     ],
 
     part: function (id) {
@@ -148,7 +162,7 @@ Ext.define('Rd.controller.cMeshes', {
             return;
         }
         Ext.ClassManager.get(me.DRAWER).hideIfOpen();
-        ['pnlMeshEntry', 'pnlMeshExit', 'pnlMeshDevice', 'pnlMeshNodeCmd'].forEach(function (c) {
+        ['pnlMeshEntry', 'pnlMeshExit', 'pnlMeshNode', 'pnlMeshDevice', 'pnlMeshNodeCmd'].forEach(function (c) {
             if (Rd.view.meshes[c]) { Rd.view.meshes[c].hideIfOpen(); }
         });
         page = main.showPage('pnlMesh', me.SECTION);
@@ -304,6 +318,113 @@ Ext.define('Rd.controller.cMeshes', {
             };
         }
         return me.lists.promise;
+    },
+
+    /** Node settings of a mesh: the settings every node of it shares (Classic's pnlNodeCommonSettings). */
+    nodeSettings: function (meshId) {
+        return Rd.util.Session.request(this.getUrlNodeSetView(), { mesh_id: meshId }).then(function (r) {
+            var d = r.data || {};
+            // A mesh with no settings saved yet gets the server's defaults, numbers as strings
+            Ext.Object.each(d, function (k, v) {
+                if (typeof v === 'string' && /^-?\d+$/.test(v) && k.indexOf('port') === -1 && k !== 'password' && k !== 'client_key' && k !== 'vlan_list') { d[k] = parseInt(v, 10); }
+            });
+            return d;
+        });
+    },
+
+    /** Switches the backend reads as on when present: sent as 1 when on, left out when off. */
+    NODESET_CHECKS: ['eth_br_chk', 'gw_use_previous', 'gw_auto_reboot', 'enable_schedules', 'vlan_enable'],
+
+    editNodeSettings: function (meshId, d) {
+        var me = this, p = { mesh_id: meshId };
+        Ext.Object.each(d, function (k, v) {
+            if (me.NODESET_CHECKS.indexOf(k) !== -1) {
+                if (v) { p[k] = 1; }
+            } else if (v !== null && v !== undefined) {
+                p[k] = v;
+            }
+        });
+        return Rd.util.Session.request(me.getUrlNodeSetEdit(), null, 'POST', p);
+    },
+
+    /** The choices of the node settings form: countries, time zones, schedules and the exits a node can bridge its LAN to. */
+    nodeSettingLists: function (meshId) {
+        var S = Rd.util.Session, me = this, none = function () { return []; };
+        if (!me.countries) {
+            me.countries = S.request(me.getUrlCountries()).then(function (r) { return r.items || []; }, function () { me.countries = null; return []; });
+        }
+        return Ext.Promise.all([
+            me.countries,
+            S.loadTimezones(),
+            S.request(me.getUrlSchedules()).then(function (r) { return r.items || []; }, none),
+            S.request(me.getUrlEthBridge(), { mesh_id: meshId }).then(function (r) { return r.items || []; }, none)
+        ]).then(function (r) {
+            return { countries: r[0], timezones: r[1], schedules: r[2], bridges: r[3] };
+        });
+    },
+
+    /** The nodes of a mesh as Configure › Nodes lists them: hardware, MAC, IP, SSIDs and the internet connection flags. */
+    nodes: function (meshId) {
+        return Rd.util.Session.request(this.getUrlNodesIndex(), { mesh_id: meshId, page: 1, start: 0, limit: 500 }).then(function (r) {
+            return r.items || [];
+        });
+    },
+
+    /** One node with its settings flattened (internet_connection, static_entries[], radioN_*, wbw_* ...). */
+    node: function (id) {
+        return Rd.util.Session.request(this.getUrlNodeView(), { node_id: id }).then(function (r) {
+            var d = r.data || {};
+            d.static_entries = (d['static_entries[]'] || []).map(Number);
+            delete d['static_entries[]'];
+            delete d.node_wifi_settings;
+            delete d.node_connection_settings;
+            return d;
+        });
+    },
+
+    /** The radios of a model: radio_count and radioN_* (the node's own when nodeId is given, else the model's defaults). */
+    modelRadios: function (model, nodeId) {
+        var p = { model: model };
+        if (nodeId) { p.node_id = nodeId; }
+        return Rd.util.Session.request(this.getUrlModelRadios(), p).then(function (r) {
+            return r.data || {};
+        });
+    },
+
+    /** The choices of the node form: models, the SSIDs a node can add, multi-WAN profiles and schedules. */
+    nodeLists: function (meshId) {
+        var me = this, S = Rd.util.Session, none = function () { return []; };
+        if (!me.hardwares) {
+            me.hardwares = S.request(me.getUrlHardwares()).then(function (r) { return r.items || []; }, function () { me.hardwares = null; return []; });
+        }
+        return Ext.Promise.all([
+            me.hardwares,
+            S.request(me.getUrlStaticEntries(), { mesh_id: meshId }).then(function (r) { return r.items || []; }, none),
+            S.request(me.getUrlMultiWan()).then(function (r) { return r.items || []; }, none),
+            S.request(me.getUrlSchedules()).then(function (r) { return r.items || []; }, none)
+        ]).then(function (r) {
+            return { hardwares: r[0], entries: r[1], mwan: r[2], schedules: r[3] };
+        });
+    },
+
+    /** Switches of a node that the backend reads as on when present. */
+    NODE_CHECKS: ['enable_alerts', 'enable_overviews', 'enable_schedules', 'chk_no_controller'],
+
+    /** Add (no d.id) or edit a node. d carries mesh_id (the backend moves the node when it differs). */
+    saveNode: function (d) {
+        var me = this, p = {};
+        Ext.Object.each(d, function (k, v) {
+            if (me.NODE_CHECKS.indexOf(k) !== -1) {
+                if (v) { p[k] = 1; }
+            } else if (v !== null && v !== undefined) {
+                p[k] = v;
+            }
+        });
+        return Rd.util.Session.request(d.id ? me.getUrlNodeEdit() : me.getUrlNodeAdd(), null, 'POST', p);
+    },
+
+    deleteNodes: function (ids) {
+        return Rd.util.Session.request(this.getUrlNodeDelete(), null, 'POST', ids.map(function (id) { return { id: id }; }));
     },
 
     /** The exit points of a mesh: [{ id, type, vlan, connects_with: [{ name }], firewall / SQM profile }]. */
