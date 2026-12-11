@@ -1141,3 +1141,42 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-radiocard .rd-radiohead .t { font-weight:600; }
 .rd-btn.link { background:transparent !important; border:0 !important; padding:0 !important; min-height:24px; }
 .rd-btn.link .x-text-el, .rd-btn.link .x-icon-el { color:var(--accent) !important; font-size:12.5px; }
+
+/* ---- Mesh map (Leaflet) ---- */
+.rd-meshmap .rd-map { position:relative; min-height:320px; background:var(--surface-2); z-index:0; }
+.rd-meshmap .rd-map .leaflet-container, .rd-meshmap .rd-map.leaflet-container { font:inherit; background:var(--surface-2); }
+:root[data-theme="dark"] .rd-meshmap .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rd-meshmap .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); } }
+.rd-mapside { border-left:1px solid var(--line); padding:12px; }
+.rd-mapside .rd-section-t { margin:4px 0 8px; }
+.rd-mapside .rd-section-t ~ .rd-section-t { margin-top:16px; }
+.rd-mapnode { display:flex; align-items:center; gap:10px; padding:7px 8px; border-radius:var(--r-sm); cursor:pointer; outline:none; }
+.rd-mapnode:hover, .rd-mapnode:focus-visible { background:var(--surface-2); }
+.rd-mapnode .main { flex:1; min-width:0; }
+.rd-mapnode .n { font-weight:500; color:var(--fg); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rd-mapnode .n i { color:var(--fg-3); font-size:11px; }
+.rd-mapnode .s { font-size:11.5px; color:var(--fg-3); }
+.rd-mapnode.moved .s { color:var(--warn); }
+.rd-mapside .dot, .rd-maplegend .dot { width:10px; height:10px; border-radius:50%; flex:none; display:inline-block; background:var(--idle); }
+.dot.up { background:var(--ok); } .dot.down { background:var(--bad); } .dot.never { background:var(--idle); }
+.rd-btn-raw { border:1px solid var(--line-strong); background:var(--surface); color:var(--fg); border-radius:var(--r-sm); padding:3px 10px; font:inherit; font-size:12px; cursor:pointer; }
+.rd-btn-raw:hover { background:var(--surface-2); }
+.rd-maplegend { display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); font-size:11.5px; color:var(--fg-3); }
+.rd-maplegend span { display:inline-flex; align-items:center; gap:5px; }
+.rd-maplegend .ln { width:16px; height:3px; border-radius:2px; display:inline-block; }
+.ln.good { background:var(--ok); } .ln.fair { background:var(--warn); } .ln.weak { background:var(--bad); } .ln.gone { background:var(--fg-3); opacity:.6; }
+.rd-mapbar { padding:8px 16px; gap:8px; background:var(--accent-soft); border-bottom:1px solid var(--line); font-size:13px; color:var(--fg); }
+.rd-mapmark { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:12px; background:var(--idle); border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.35); }
+.rd-mapmark.up { background:var(--ok); } .rd-mapmark.down { background:var(--bad); }
+.rd-mapmark.gw { border-radius:6px; }
+.rd-mapmark.drag { cursor:move; }
+.rd-mapmark.moved { box-shadow:0 0 0 3px var(--warn), 0 1px 4px rgba(0,0,0,.35); }
+.rd-maplbl { position:absolute; top:30px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:11px; font-weight:600; color:#1a2333; text-shadow:0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; pointer-events:none; }
+.rd-maplink { stroke-linecap:round; }
+.rd-maplink.good { stroke:var(--ok); } .rd-maplink.fair { stroke:var(--warn); } .rd-maplink.weak { stroke:var(--bad); } .rd-maplink.gone { stroke:var(--fg-3); stroke-dasharray:6 5; opacity:.7; }
+.rd-mappop .n { font-weight:600; font-size:14px; margin-bottom:2px; }
+.rd-mappop .s { font-size:12px; color:#5a6475; margin-top:4px; }
+.rd-mappop .rd-btn-raw { margin-top:8px; }
+.rd-phone .rd-mapside { display:none; }
+:root[data-theme="dark"] .rd-maplbl { color:#e4eaf5; text-shadow:0 0 3px #000, 0 0 3px #000, 0 0 3px #000; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rd-maplbl { color:#e4eaf5; text-shadow:0 0 3px #000, 0 0 3px #000, 0 0 3px #000; } }

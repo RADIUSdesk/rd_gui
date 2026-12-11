@@ -18,6 +18,7 @@ Ext.define('Rd.view.meshes.pnlMesh', {
         'Rd.view.meshes.pnlMeshExits',
         'Rd.view.meshes.pnlMeshNodeSettings',
         'Rd.view.meshes.pnlMeshNodes',
+        'Rd.view.meshes.pnlMeshMap',
         'Rd.view.meshes.pnlMeshSsidDevices',
         'Rd.view.meshes.pnlMeshNodeDevices',
         'Rd.view.meshes.pnlMeshNodeNodes',
