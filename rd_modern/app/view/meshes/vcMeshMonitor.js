@@ -63,7 +63,7 @@ Ext.define('Rd.view.meshes.vcMeshMonitor', {
     },
 
     onReload: function () {
-        var page = this.getView().up('pnlMesh');
+        var page = this.getView().up('pnlMesh') || this.getView().up('pnlSidePage');
         this.load();
         if (page) { page.getController().loadSummary(); }
     },

@@ -19,6 +19,11 @@ Ext.define('Rd.view.meshes.vcMeshForm', {
         return Rd.getApplication().getController('cMeshes');
     },
 
+    /** The id the screen is for (a mesh; subclasses on other pages, such as an AP profile's, give theirs). */
+    recordId: function () {
+        return this.getView().getMeshId();
+    },
+
     field: function (name) {
         return this.lookup('form').down('field[name=' + name + ']');
     },
@@ -33,7 +38,7 @@ Ext.define('Rd.view.meshes.vcMeshForm', {
     reload: function () {
         var me = this, view = me.getView();
         view.setMasked({ xtype: 'loadmask', message: 'Loading…' });
-        me.load(view.getMeshId()).then(function (d) {
+        me.load(me.recordId()).then(function (d) {
             if (me.destroyed) { return; }
             view.setMasked(false);
             me.loaded = d;
@@ -115,7 +120,7 @@ Ext.define('Rd.view.meshes.vcMeshForm', {
         var me = this, U = Rd.util.Ui, view = me.getView();
         if (!me.loaded || !me.validate()) { return; }
         view.setMasked({ xtype: 'loadmask', message: 'Saving…' });
-        me.save(view.getMeshId(), me.values()).then(function () {
+        me.save(me.recordId(), me.values()).then(function () {
             if (me.destroyed) { return; }
             view.setMasked(false);
             U.toast(me.SAVED_TEXT);
@@ -131,9 +136,9 @@ Ext.define('Rd.view.meshes.vcMeshForm', {
         });
     },
 
-    /** The page head shows the mesh's name and counts: refresh it after a save. */
+    /** The page head shows the mesh's (or AP profile's) name and counts: refresh it after a save. */
     refreshPage: function () {
-        var page = this.getView().up('pnlMesh');
+        var page = this.getView().up('pnlMesh') || this.getView().up('pnlSidePage');
         if (page) { page.getController().loadSummary(); }
     }
 });
