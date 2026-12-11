@@ -829,3 +829,75 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 /* A text field as a toolbar chip (BYOD Owner) */
 .rd-chip.rd-chip-text .x-input-el { cursor:text; min-width:48px; }
 .rd-chip.rd-chip-text .x-cleartrigger { width:18px; }
+
+/* ---------- MESHdesk ---------- */
+.rd-meshadd .rd-d-form .x-formpanel-body-el { padding:20px !important; }
+.rd-meshadd .rd-switch { margin-top:14px; }
+/* Mesh "Last seen": online green, offline orange (Classic's colours), a ring when never seen */
+.rd-seen.on.down { --seen:var(--warn); }
+.rd-pills { display:inline-flex; gap:6px; flex-wrap:wrap; }
+/* One mesh: page head, side menu (Monitor / Configure) and the screen */
+.rd-meshsub { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; }
+.rd-meshsub .sep { color:var(--fg-3); }
+.rd-meshbody > .x-body-el { gap:16px; }
+.rd-sidemenu { flex:none; }
+.rd-sidenav { padding:6px 8px 10px; }
+.rd-sidenav .rd-nav-group { padding:12px 8px 4px; }
+.rd-sidenav .rd-nav-link { padding:7px 8px; font-size:13.5px; }
+.rd-sidenav .rd-nav-link .x-fa { width:18px; text-align:center; font-size:13px; color:var(--fg-3); }
+.rd-sidenav .rd-nav-link.is-current .x-fa { color:inherit; }
+.rd-sidenav .rd-nav-link.todo { color:var(--fg-3) !important; }
+.rd-sidenav .rd-nav-link .rd-tag { margin-left:auto; font-size:10.5px; padding:0 5px; }
+.rd-meshcards { min-width:0; }
+.rd-meshcards > .x-body-el > .rd-panel { height:100%; }
+/* Overview: topology drawing with the node list beside it */
+.rd-meshov .rd-toolbar { row-gap:8px; }
+.rd-topo-title { margin-right:4px; color:var(--fg); }
+.rd-topo-legend .x-innerhtml { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px 14px; font-size:12px; color:var(--fg-2); }
+.rd-topo-legend span, .rd-topo-state, .rd-topo-counts span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.rd-meshov i.dot { width:10px; height:10px; border-radius:50%; display:inline-block; flex:none; background:var(--idle); }
+.rd-meshov i.dot.up { background:var(--ok); }
+.rd-meshov i.dot.down { background:var(--warn); }
+.rd-meshov i.dot.never { background:transparent; box-shadow:inset 0 0 0 2px var(--fg-3); }
+.rd-meshov i.sq { width:10px; height:10px; border-radius:2px; display:inline-block; box-shadow:inset 0 0 0 2px var(--fg-2); }
+.rd-meshov i.ln { width:18px; height:0; display:inline-block; border-top:3px solid var(--ok); }
+.rd-meshov i.ln.old { border-top:3px dashed var(--fg-3); }
+.rd-meshov i.ln.gone { border-top:2px dotted var(--fg-3); opacity:.7; }
+.rd-topo-body { min-height:0; }
+.rd-topo { position:relative; min-width:0; background:var(--surface-2);
+  background-image:radial-gradient(circle, var(--line) 1px, transparent 1px); background-size:22px 22px; }
+.rd-topo > .x-innerhtml { position:absolute; inset:0; }
+.rd-topo-cy { position:absolute; inset:0; }
+.rd-topo-msg { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
+.rd-topo-msg .rd-placeholder { pointer-events:auto; }
+.rd-topo-side { border-left:1px solid var(--line); background:var(--surface); }
+.rd-topo-side > .x-innerhtml, .rd-topo-side > .x-body-el { padding:12px 14px 16px; }
+.rd-topo-h { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:14px 0 6px; font-size:13px; color:var(--fg); }
+.rd-topo-side > .x-innerhtml > .rd-topo-h:first-child { margin-top:0; }
+.rd-topo-counts { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--fg-2); margin-bottom:8px; }
+.rd-topo-counts b { color:var(--fg); font-weight:600; }
+.rd-topo-row { display:flex; flex-direction:column; gap:2px; padding:7px 8px; margin:0 -8px; border-radius:var(--r-sm); text-decoration:none; color:var(--fg) !important; }
+.rd-topo-row:hover { background:var(--surface-2); }
+.rd-topo-row .n { font-weight:500; display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rd-topo-row .n .rd-tag { font-size:10.5px; padding:0 5px; }
+.rd-topo-state { font-size:12px; color:var(--fg-2); }
+.rd-topo-state .dot { width:8px !important; height:8px !important; }
+.rd-topo-link { font-size:12px; color:var(--ok); }
+.rd-topo-link.old { color:var(--fg-3); }
+.rd-topo-link.gone { color:var(--fg-3); font-style:italic; }
+.rd-topo-back { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; text-decoration:none; margin-bottom:8px; }
+.rd-topo-back .x-fa { font-size:10px; }
+.rd-topo-name { margin:0 0 4px; font-size:16px; font-weight:600; color:var(--fg); word-break:break-word; }
+.rd-topo-dl { margin-top:12px; font-size:12.5px; }
+.rd-topo-side .rd-hint { margin-top:12px; }
+@media (max-width:1080px) {
+  .rd-topo-side { width:240px !important; }
+}
+@media (max-width:860px) {
+  .rd-meshbody > .x-body-el { flex-direction:column !important; }
+  .rd-sidemenu { width:auto !important; }
+  .rd-sidenav { display:flex; gap:2px; overflow-x:auto; padding:6px; }
+  .rd-sidenav .rd-nav-group { display:none; }
+  .rd-sidenav .rd-nav-link { white-space:nowrap; flex:none; }
+  .rd-topo-side { display:none; }
+}

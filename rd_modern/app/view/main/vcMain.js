@@ -13,7 +13,9 @@ Ext.define('Rd.view.main.vcMain', {
         { id: 'nas', text: 'NAS', icon: 'server', href: '#nas' },
         { id: 'realms', text: 'Realms', icon: 'realm', href: '#realms' },
         { id: 'profiles', text: 'Profiles', icon: 'sliders', href: '#profiles' },
-        { id: 'profile-components', text: 'Profile components', icon: 'puzzle', href: '#profile-components' }
+        { id: 'profile-components', text: 'Profile components', icon: 'puzzle', href: '#profile-components' },
+        { group: 'Networks' },
+        { id: 'meshes', text: 'Mesh networks', icon: 'mesh', href: '#meshes' }
     ],
 
     init: function () {
