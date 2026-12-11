@@ -105,8 +105,8 @@ Ext.define('Rd.view.permanentUsers.pnlPermanentUserPassword', {
             xtype: 'component', cls: 'rd-section-t', html: 'Change password'
         }, {
             xtype   : 'container',
-            cls     : 'rd-pwrow',
-            layout  : { type: 'hbox', align: 'end' },
+            cls     : 'rd-pwrow rd-fieldbtn',
+            layout  : { type: 'hbox', align: 'start' },
             items: [{
                 xtype       : 'textfield',
                 itemId      : 'newPassword',

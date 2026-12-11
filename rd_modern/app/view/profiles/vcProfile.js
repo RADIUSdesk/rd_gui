@@ -539,7 +539,8 @@ Ext.define('Rd.view.profiles.vcProfile', {
             layout  : 'auto',
             items   : [{
                 xtype   : 'container',
-                layout  : { type: 'hbox', align: 'end' },
+                cls     : 'rd-fieldbtn',
+                layout  : { type: 'hbox', align: 'start' },
                 items   : [
                     Ext.apply({ xtype: 'textfield', itemId: 'name', label: 'Name', flex: 1, required: true,
                         autoComplete: false, value: d ? d.name : '' }, F),

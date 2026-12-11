@@ -386,7 +386,9 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 .rd-userbtn.x-button .x-text-el { font-size:13.5px; color:var(--fg-2); }
 .rd-pwrow { gap:10px; }
 .rd-pwrow > .x-body-el { gap:10px; }
-.rd-pwrow .rd-btn.x-button { margin-bottom:1px; }
+/* A button beside a field with its label on top: line it up with the input box (label 22px, input 38px) */
+.rd-fieldbtn > .x-body-el > .x-button { margin-top:22px; height:38px; flex:none; }
+.rd-secret > .x-body-el { gap:8px; }
 .rd-field.x-textareafield .x-input-wrap-el { height:auto; }
 .rd-field.x-textareafield .x-input-el { height:auto; line-height:1.45; padding:8px 10px; min-height:72px; }
 
@@ -683,7 +685,7 @@ a.rd-link { cursor:pointer; }
 .rd-rules .rd-rule { padding:12px 14px 2px; border:1px solid var(--line); border-radius:var(--r-md); margin:0 0 12px; background:var(--surface); }
 .rd-rule .rd-form2 { margin:12px 0; }
 .rd-rule .rd-form2 .rd-form2 { margin:0; }
-.rd-rule .rd-rule-del { margin:0 0 4px 8px; }
+.rd-rule .rd-rule-del { margin-left:8px; width:38px; }
 .rd-rules.x-disabled { opacity:.5; }
 .rd-ctable { width:100%; border-collapse:collapse; font-size:13px; }
 .rd-ctable th { text-align:left; font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--fg-3); padding:6px 8px; border-bottom:1px solid var(--line); }
