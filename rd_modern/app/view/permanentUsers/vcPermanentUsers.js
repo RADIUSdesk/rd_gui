@@ -28,7 +28,7 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
         password    : { place: 'bulk', text: 'Password',      icon: 'fa-lock',       fn: 'onPasswordSel', single: true },
         email       : { place: 'bulk', text: 'Email details', icon: 'fa-envelope',   fn: 'onEmailSel', single: true },
         admin_state : { place: 'bulk', text: 'Admin state',   icon: 'fa-user-shield', menu: 'adminStateMenu' },
-        test_radius : { place: 'bulk', text: 'Test RADIUS',   icon: 'fa-heartbeat',  todo: true },
+        test_radius : { place: 'bulk', text: 'Test RADIUS',   icon: 'fa-heartbeat',  fn: 'onTestRadius', single: true },
         graph       : { place: 'bulk', text: 'Graphs',        icon: 'fa-chart-bar',  fn: 'onGraph', single: true },
         byod        : { place: 'bulk', text: 'BYOD',          icon: 'fa-tablet-alt', todo: true },
         topup       : { place: 'bulk', text: 'Top-ups',       icon: 'fa-coins',      todo: true },
@@ -121,6 +121,14 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
         var r = this.one();
         if (r) {
             Rd.view.common.pnlUsageSheet.open({ graphType: 'permanent', item: r.get('username'), title: r.get('username'), sub: 'Permanent user · usage', icon: 'users', mono: false });
+        }
+    },
+
+    /** Classic's RADIUS client window, for the selected user. */
+    onTestRadius: function () {
+        var r = this.one();
+        if (r) {
+            Rd.view.common.pnlRadiusTest.open({ userType: 'permanent', id: r.getId(), name: r.get('username') });
         }
     },
 

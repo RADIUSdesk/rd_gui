@@ -775,3 +775,16 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-nav-collapsed .rd-nav-group { font-size:0; padding:0; height:1px; background:var(--line); margin:10px 6px; }
 .rd-nav-collapsed .rd-nav-link { justify-content:center; padding:10px; }
 .rd-nav-collapsed.rd-wl .rd-brand .x-innerhtml { padding:0; }
+
+/* ---------- RADIUS client (Test RADIUS drawer) ---------- */
+.rd-rtest .rd-d-body > .x-body-el { display:flex; flex-direction:column; gap:16px; }
+.rd-rtest .rd-form2 > .x-body-el { margin:0; }
+.rd-rtest-intro { font-size:13px; color:var(--fg-2); line-height:1.55; padding:12px 14px; border-radius:var(--r-md); background:var(--surface-2); }
+.rd-rtest-intro .rd-hint { margin-top:6px; }
+.rd-rtest-result .rd-imp-status { margin-bottom:14px; }
+.rd-rtest-card { border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:var(--r-md); padding:12px 14px; margin-bottom:12px; }
+.rd-rtest-card.ok { border-left-color:var(--ok); }
+.rd-rtest-card.bad { border-left-color:var(--bad); }
+.rd-rtest-card .rd-section-t { margin:0 0 10px; }
+.rd-rtest-card .rd-dl { font-size:12.5px; }
+.rd-rtest-card .rd-dl dd { word-break:break-all; }
