@@ -485,7 +485,10 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 /* Triton's focus box is an ::after border inside the button; replaced by the soft ring above */
 .rd-app .x-button::after, .rd-drawer .x-button::after, .rd-login .x-button::after, .x-messagebox .x-button::after, .rd-btn.x-button::after { display:none !important; }
 /* ---- Rights-based actions (menu-for-grid) ---- */
-.rd-actions > .x-body-el { gap:8px; }
+.rd-actions > .x-body-el { gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+/* When the header buttons don't fit beside the title, they move to a line of their own under it */
+.rd-pagehead > .x-body-el { flex-wrap:wrap; row-gap:10px; }
+.rd-pagehead > .x-body-el > .x-component:first-child { min-width:240px; }
 .rd-bulk-actions > .x-body-el { gap:6px; }
 .rd-bulk .rd-btn.x-button { min-height:30px; }
 .rd-btn.rd-todo.x-button { opacity:.55; border-style:dashed; }

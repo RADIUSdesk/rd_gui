@@ -24,6 +24,9 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
     ACTIONS: {
         upload      : { place: 'head', text: 'Import CSV',    icon: 'fa-upload',     fn: 'onImport' },
         csv         : { place: 'head', text: 'Export CSV',    icon: 'fa-download',   fn: 'onExport' },
+        // BYOD and Top-ups open their own screens (Classic launchers): no selection needed
+        byod        : { place: 'head', text: 'BYOD',          icon: 'fa-tablet-alt', todo: true },
+        topup       : { place: 'head', text: 'Top-ups',       icon: 'fa-coins',      todo: true },
         add         : { place: 'head', text: 'Add user',      icon: 'fa-plus',       fn: 'onAdd', cls: 'primary' },
         edit        : { place: 'bulk', text: 'Edit',          icon: 'fa-pen',        fn: 'onEditSel', single: true },
         password    : { place: 'bulk', text: 'Password',      icon: 'fa-lock',       fn: 'onPasswordSel', single: true },
@@ -31,8 +34,6 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUsers', {
         admin_state : { place: 'bulk', text: 'Admin state',   icon: 'fa-user-shield', menu: 'adminStateMenu' },
         test_radius : { place: 'bulk', text: 'Test RADIUS',   icon: 'fa-heartbeat',  fn: 'onTestRadius', single: true },
         graph       : { place: 'bulk', text: 'Graphs',        icon: 'fa-chart-bar',  fn: 'onGraph', single: true },
-        byod        : { place: 'bulk', text: 'BYOD',          icon: 'fa-tablet-alt', todo: true },
-        topup       : { place: 'bulk', text: 'Top-ups',       icon: 'fa-coins',      todo: true },
         'delete'    : { place: 'bulk', text: 'Delete',        icon: 'fa-trash',      fn: 'onBulkDelete', cls: 'danger' }
     },
 
