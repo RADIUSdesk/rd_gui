@@ -793,8 +793,8 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-nav-collapsed .rd-brand .mark, .rd-nav-collapsed .rd-brand .logo, .rd-nav-collapsed .rd-brand .label { display:none; }
 .rd-nav-collapsed .rd-navtoggle { margin:-2px 0; }
 .rd-nav-collapsed .rd-nav .label, .rd-nav-collapsed .rd-nav .count, .rd-nav-collapsed .rd-nav-foot { display:none; }
-.rd-nav-collapsed .rd-nav-group { font-size:0; padding:0; height:1px; background:var(--line); margin:10px 6px; }
-.rd-nav-collapsed .rd-nav-link { justify-content:center; padding:10px; }
+.rd-nav-collapsed .rd-nav .rd-nav-group { font-size:0; padding:0; height:1px; background:var(--line); margin:10px 6px; }
+.rd-nav-collapsed .rd-nav .rd-nav-link { justify-content:center; padding:10px; }
 .rd-nav-collapsed.rd-wl .rd-brand .x-innerhtml { padding:0; }
 
 /* ---------- RADIUS client (Test RADIUS drawer) ---------- */
@@ -901,3 +901,25 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
   .rd-sidenav .rd-nav-link { white-space:nowrap; flex:none; }
   .rd-topo-side { display:none; }
 }
+
+/* MESHdesk: a mesh's form screens (General, Mesh settings) */
+.rd-meshform { overflow:hidden; padding:0 !important; }
+.rd-meshform-body, .rd-meshform-body .x-formpanel-body-el { background:transparent !important; }
+.rd-meshform-body > .x-body-el, .rd-meshform-body .x-formpanel-body-el { padding:4px 22px 22px !important; }
+.rd-meshsec { max-width:760px; padding-top:18px; }
+.rd-meshsec + .rd-meshsec { border-top:1px solid var(--line); margin-top:22px; }
+.rd-meshsec-h h2 { margin:0; font-size:15px; font-weight:600; color:var(--fg); }
+.rd-meshsec-h p { margin:3px 0 14px; font-size:12.5px; color:var(--fg-3); }
+.rd-meshsec .rd-switch { margin-top:8px; }
+.rd-meshsec .rd-form2 + .rd-switch { margin-top:14px; }
+.rd-meshsec .rd-switch + .rd-form2 { margin-top:12px; }
+.rd-meshsec .rd-segfield { margin:0; }
+.rd-meshsec .rd-form2 > .x-body-el { align-items:start; }
+.rd-meshsec .rd-form2 .rd-hint { align-self:center; }
+.rd-meshnote { max-width:760px; margin:18px 0 0 !important; }
+.rd-meshgroup .lbl { font-size:13px; line-height:22px; color:var(--fg-2); }
+.rd-meshgroup .v { min-height:38px; display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:0 12px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface-2); color:var(--fg); font-size:13.5px; }
+.rd-meshgroup .v.bad { color:var(--warn); }
+.rd-meshgroup + .x-button { margin:22px 0 0 8px !important; height:38px; }
+.rd-meshform-foot { border-top:1px solid var(--line); padding:10px 22px; background:var(--surface); }
+.rd-meshform-foot > .x-body-el { gap:10px; }

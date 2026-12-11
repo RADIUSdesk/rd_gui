@@ -11,7 +11,9 @@ Ext.define('Rd.view.meshes.pnlMesh', {
 
     requires    : [
         'Rd.view.meshes.vcMesh',
-        'Rd.view.meshes.pnlMeshOverview'
+        'Rd.view.meshes.pnlMeshOverview',
+        'Rd.view.meshes.pnlMeshGeneral',
+        'Rd.view.meshes.pnlMeshSettings'
     ],
 
     controller  : 'vcMesh',

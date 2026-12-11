@@ -42,7 +42,11 @@ Ext.define('Rd.controller.cMeshes', {
         urlDelete   : '/cake4/rd_cake/meshes/delete.json',
         urlIndex    : '/cake4/rd_cake/meshes/index.json',
         urlOverview : '/cake4/rd_cake/mesh-reports/overview.json',
-        urlMenu     : '/cake4/rd_cake/meshes/menu_for_grid.json'
+        urlMenu     : '/cake4/rd_cake/meshes/menu_for_grid.json',
+        urlSettingsView : '/cake4/rd_cake/meshes/mesh-settings-view.json',
+        urlSettingsEdit : '/cake4/rd_cake/meshes/mesh-settings-edit.json',
+        urlGeneralEdit  : '/cake4/rd_cake/meshes/mesh-general-edit.json',
+        urlTree         : '/cake4/rd_cake/clouds/index.json'
     },
 
     routes: {
@@ -81,9 +85,9 @@ Ext.define('Rd.controller.cMeshes', {
         { id: 'node-details', text: 'Nodes',             icon: 'fa-sitemap' },
         { id: 'map',          text: 'Map',               icon: 'fa-map-marked-alt' },
         { group: 'Configure' },
-        { id: 'general',      text: 'General',           icon: 'fa-cogs' },
+        { id: 'general',      text: 'General',           icon: 'fa-cogs', xtype: 'pnlMeshGeneral' },
         { id: 'entries',      text: 'Entry points',      icon: 'fa-sign-in-alt' },
-        { id: 'settings',     text: 'Mesh settings',     icon: 'fa-network-wired' },
+        { id: 'settings',     text: 'Mesh settings',     icon: 'fa-network-wired', xtype: 'pnlMeshSettings' },
         { id: 'exits',        text: 'Exit points',       icon: 'fa-sign-out-alt' },
         { id: 'node-settings', text: 'Node settings',    icon: 'fa-tools' },
         { id: 'nodes',        text: 'Nodes',             icon: 'fa-sitemap' }
@@ -144,6 +148,63 @@ Ext.define('Rd.controller.cMeshes', {
         }).then(function (r) {
             var d = (r.items || [])[0];
             return d && String(d.id) === String(id) ? d : null;
+        });
+    },
+
+    /**
+     * The mesh's settings (mesh-settings-view): the mesh_settings row, or the backend's
+     * defaults when it has none yet, plus name, enable_alerts, enable_overviews, tag_path
+     * (HTML: cloud, site and network of its group) and network_id.
+     */
+    settings: function (meshId) {
+        return Rd.util.Session.request(this.getUrlSettingsView(), { mesh_id: meshId }).then(function (r) {
+            return r.data || {};
+        });
+    },
+
+    /**
+     * General: name, enable_alerts, enable_overviews and network_id (Networks_<id>; only sent
+     * when the group changes). The backend reads a check box as on unless it is left out or
+     * 'null', so off is left out.
+     */
+    editGeneral: function (meshId, d) {
+        var p = { mesh_id: meshId, name: d.name };
+        if (d.enable_alerts) { p.enable_alerts = 'enable_alerts'; }
+        if (d.enable_overviews) { p.enable_overviews = 'enable_overviews'; }
+        if (d.network_id) { p.network_id = d.network_id; }
+        return Rd.util.Session.request(this.getUrlGeneralEdit(), p, 'POST');
+    },
+
+    /** Mesh settings; the check boxes as editGeneral sends them. */
+    SETTINGS_CHECKS: ['aggregated_ogms', 'ap_isolation', 'bonding', 'fragmentation', 'bridge_loop_avoidance', 'distributed_arp_table', 'encryption'],
+
+    editSettings: function (meshId, d) {
+        var p = { mesh_id: meshId };
+        Ext.Object.each(d, function (k, v) {
+            if (this.SETTINGS_CHECKS.indexOf(k) !== -1) {
+                if (v) { p[k] = k; }
+            } else if (v !== null && v !== undefined) {
+                p[k] = v;
+            }
+        }, this);
+        return Rd.util.Session.request(this.getUrlSettingsEdit(), p, 'POST');
+    },
+
+    /**
+     * The networks of the current cloud, for a mesh's group: [{ id: 'Networks_<id>', name,
+     * site }], read from the same tree Classic's group picker uses (sites, then their networks).
+     */
+    networks: function () {
+        var me = this, S = Rd.util.Session;
+        return S.request(me.getUrlTree(), { node: 'Clouds_' + S.cloudId }).then(function (r) {
+            var sites = (r.items || []).filter(function (s) { return !s.leaf; });
+            return Ext.Promise.all(sites.map(function (s) {
+                return S.request(me.getUrlTree(), { node: s.id }).then(function (n) {
+                    return (n.items || []).map(function (x) { return { id: x.id, name: x.name, site: s.name }; });
+                });
+            }));
+        }).then(function (lists) {
+            return [].concat.apply([], lists);
         });
     },
 
