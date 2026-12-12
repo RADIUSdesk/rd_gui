@@ -3,6 +3,8 @@ Ext.define('Rd.view.meshes.vcMeshNodes', {
     extend  : 'Ext.app.ViewController',
     alias   : 'controller.vcMeshNodes',
 
+    requires: ['Rd.view.meshes.MeshMonitor'],
+
     init: function () {
         var me = this;
         me.lookup('list').on('painted', function (c) {
@@ -68,7 +70,7 @@ Ext.define('Rd.view.meshes.vcMeshNodes', {
             (n.static_entries || []).forEach(function (e) { tags.push('<span class="rd-tag"><i class="x-fa fa-wifi"></i> ' + U.esc(e.name) + '</span>'); });
             return '<div class="rd-entry-row" data-id="' + n.id + '" tabindex="0" role="button">' +
                 '<div class="rd-nodepic"><img src="' + P.photo(me.photos[n.hardware]) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>' +
-                '<div class="main"><div class="n">' + U.esc(n.name) + (n.description ? ' <span class="rd-muted">' + U.esc(n.description) + '</span>' : '') + '</div>' +
+                '<div class="main"><div class="n">' + Rd.view.meshes.MeshMonitor.flagsHtml(n, { gw: true }) + U.esc(n.name) + (n.description ? ' <span class="rd-muted">' + U.esc(n.description) + '</span>' : '') + '</div>' +
                 '<div class="s">' + U.esc(n.hw_human || n.hardware) + ' · <span class="rd-mono">' + U.esc(n.mac) + '</span>' + (n.ip ? ' · <span class="rd-mono">' + U.esc(n.ip) + '</span>' : '') + '</div>' +
                 (tags.length ? '<div class="tags">' + tags.join('') + '</div>' : '') + '</div>' +
                 '<div class="exit rd-muted">' + (n.last_contact ? 'Seen ' + U.esc(Ext.util.Format.date(new Date(n.last_contact), 'j M Y H:i')) : 'Never seen') + '</div>' +

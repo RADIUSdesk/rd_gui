@@ -21,7 +21,7 @@ Ext.define('Rd.view.meshes.gridMeshNodeList', {
         renderer    : function (v, r) {
             var U = Rd.util.Ui;
             return '<div class="rd-ucell"><div class="rd-nodepic"><img src="' + Rd.view.meshes.pnlMeshNodes.photo(r.get('hw_photo')) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div><div>' +
-                '<div class="n">' + U.esc(v) + (r.get('gateway') === 'yes' ? ' <span class="rd-tag info">Gateway</span>' : '') + '</div><div class="e">' + U.esc(r.get('hw_human') || r.get('hardware') || '') + '</div></div></div>';
+                '<div class="n">' + Rd.view.meshes.MeshMonitor.flagsHtml(r.getData()) + U.esc(v) + (r.get('gateway') === 'yes' ? ' <span class="rd-tag info">Gateway</span>' : '') + '</div><div class="e">' + U.esc(r.get('hw_human') || r.get('hardware') || '') + '</div></div></div>';
         }
     }, {
         text        : 'Mesh',

@@ -110,7 +110,7 @@ Ext.define('Rd.view.aps.vcApDevices', {
                 (me.PICKS ? '<button class="rd-iconbtn-raw rd-rowpick" data-act="pick" data-id="' + n.id + '" role="checkbox" aria-checked="' + on + '" title="Pick for the admin state" aria-label="Pick ' + U.esc(n.name) + '">' +
                     '<i class="x-fa ' + (on ? 'fa-check-square' : 'fa-square') + '"></i></button>' : '') +
                 '<div class="rd-nodepic"><img src="' + P.photo(m && m.photo_file_name) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>' +
-                '<div class="main"><div class="n">' + U.esc(n.name) + (n.description ? ' <span class="rd-muted">' + U.esc(n.description) + '</span>' : '') + '</div>' +
+                '<div class="main"><div class="n">' + Rd.view.meshes.MeshMonitor.flagsHtml(n, { ap: true }) + U.esc(n.name) + (n.description ? ' <span class="rd-muted">' + U.esc(n.description) + '</span>' : '') + '</div>' +
                 '<div class="s">' + U.esc(m ? m.name : n.hardware) + ' · <span class="rd-mono">' + U.esc(n.mac) + '</span>' + (n.lan_ip ? ' · <span class="rd-mono">' + U.esc(n.lan_ip) + '</span>' : '') + '</div>' +
                 (tags.length ? '<div class="tags">' + tags.join('') + '</div>' : '') + '</div>' +
                 '<div class="exit rd-muted">' + (n.last_contact ? 'Seen ' + U.esc(Ext.util.Format.date(new Date(n.last_contact), 'j M Y H:i')) : 'Never seen') + '</div>' +

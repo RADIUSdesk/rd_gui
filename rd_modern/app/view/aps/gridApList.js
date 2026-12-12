@@ -30,7 +30,7 @@ Ext.define('Rd.view.aps.gridApList', {
         renderer    : function (v, r) {
             var U = Rd.util.Ui;
             return '<div class="rd-ucell"><div class="rd-nodepic"><img src="' + Rd.view.meshes.pnlMeshNodes.photo(r.get('hw_photo')) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div><div>' +
-                '<div class="n">' + U.esc(v) + '</div><div class="e">' + U.esc(r.get('hw_human') || r.get('hardware') || '') + '</div></div></div>';
+                '<div class="n">' + Rd.view.meshes.MeshMonitor.flagsHtml(r.getData(), { ap: true }) + U.esc(v) + '</div><div class="e">' + U.esc(r.get('hw_human') || r.get('hardware') || '') + '</div></div></div>';
         }
     }, {
         text        : 'Profile',

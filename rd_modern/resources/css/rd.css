@@ -1074,6 +1074,21 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-mon-check span { display:none; }
 .rd-mon-sel, .rd-mon-sel .x-innerhtml { font-size:12.5px; margin-left:8px; }
 
+/* Classic's glyphs before a node or AP name (MeshMonitor.flagsHtml); a pending restart tints the row or card */
+.rd-flags { display:inline-flex; align-items:center; gap:6px; margin-right:7px; vertical-align:-1px; }
+.rd-flag { font-size:12px; color:var(--fg-3); cursor:help; }
+.rd-flag.reboot { color:var(--warn); } .rd-flag.gw { color:var(--accent); } .rd-flag.override { color:#138f8c; }
+.rd-flag.vpn-up { color:var(--ok); } .rd-flag.vpn-down { color:var(--warn); }
+[data-theme=dark] .rd-flag.override { color:#4fd1cd; }
+.x-gridrow:has(.rd-flag.reboot), .x-gridrow:has(.rd-flag.reboot) .x-gridcell { background-color:var(--warn-soft); }
+.rd-entry-row:has(.rd-flag.reboot) { background-color:var(--warn-soft); }
+.rd-mon-node.reboot { background:color-mix(in srgb, var(--warn-soft) 60%, var(--surface)); border-color:color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.rd-mon-node.reboot.off { border-left-color:var(--bad); }
+.rd-mon-node .nh .pills { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+.rd-rebootpill { cursor:help; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent); } .rd-rebootpill i { font-size:10px; margin-right:2px; }
+.rd-mon-node .nf button.pending, .rd-mon-node .nf button.pending:hover { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 50%, var(--line)); background:transparent; cursor:help; }
+.rd-mon-node .nf button.pending i { color:var(--warn); }
+
 /* How a node or AP gets online (Rd.view.meshes.Uplink): a chip, coloured by signal, and its detail */
 .rd-uplink { --q:var(--fg-3); display:inline-flex; align-items:center; gap:7px; max-width:100%; font:inherit; font-size:12.5px; line-height:18px; color:var(--fg); background:var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:2px 10px 2px 8px; white-space:nowrap; vertical-align:middle; }
 .rd-uplink > i { color:var(--q); font-size:12px; width:14px; text-align:center; }

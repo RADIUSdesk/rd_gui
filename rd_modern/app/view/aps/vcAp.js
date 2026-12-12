@@ -4,7 +4,8 @@ Ext.define('Rd.view.aps.vcAp', {
     alias   : 'controller.vcAp',
 
     requires: [
-        'Rd.view.common.vcSidePage'
+        'Rd.view.common.vcSidePage',
+        'Rd.view.meshes.MeshMonitor'
     ],
 
     API     : 'cAps',
@@ -19,6 +20,9 @@ Ext.define('Rd.view.aps.vcAp', {
             sub.push(U.esc(d.hw_human || d.hardware || ''));
             sub.push(Rd.view.meshes.gridMeshes.seenHtml(!d.last_contact ? 'never' : d.state === 'up' ? 'online' : 'offline',
                 d.last_contact ? 'Last seen ' + d.last_contact_human : '', d.last_contact));
+            if (Rd.view.meshes.MeshMonitor.rebootPending(d)) {
+                sub.push(Rd.view.meshes.MeshMonitor.rebootHtml(d));
+            }
             if (d.admin_state && d.admin_state !== 'active') {
                 sub.push(Rd.view.aps.gridApList.adminHtml(d.admin_state));
             }

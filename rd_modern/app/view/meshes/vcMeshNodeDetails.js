@@ -96,7 +96,7 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
         var me = this, U = Rd.util.Ui, M = Rd.view.meshes.MeshMonitor, rows = [], used = (n.mem_total || 0) - (n.mem_free || 0),
             memPct = n.mem_total ? Math.round(used / n.mem_total * 100) : null, radios = [], fw = me.prop(n.release, 'DISTRIB_DESCRIPTION'),
             cpu = me.prop(n.cpu, 'system_type') || me.prop(n.cpu, 'cpu_model'), sel = !!me.selected[n.id], L = Rd.view.meshes.Uplink,
-            open = !!me.uplinkOpen[n.id] && L.hasDetail(n);
+            open = !!me.uplinkOpen[n.id] && L.hasDetail(n), pending = M.rebootPending(n);
         [0, 1, 2].forEach(function (i) {
             if (n['mesh' + i] && n['mesh' + i + '_channel']) {
                 radios.push((me.BANDS[n['mesh' + i + '_frequency_band']] || n['mesh' + i + '_frequency_band']) + ' · channel ' + n['mesh' + i + '_channel'] +
@@ -118,12 +118,12 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
         if (n.last_cmd) {
             rows.push(['Last command', '<span class="mono">' + U.esc(n.last_cmd) + '</span> ' + me.cmdStatus(n.last_cmd_status)]);
         }
-        return '<div class="rd-mon-node' + (n.state === 'up' ? '' : ' off') + (sel ? ' sel' : '') + '" data-id="' + n.id + '">' +
+        return '<div class="rd-mon-node' + (n.state === 'up' ? '' : ' off') + (sel ? ' sel' : '') + (pending ? ' reboot' : '') + '" data-id="' + n.id + '">' +
             '<div class="nh"><label class="rd-mon-check" title="Select"><input type="checkbox" data-act="sel"' + (sel ? ' checked' : '') + '><span></span></label>' +
             '<div class="rd-nodepic"><img src="' + Rd.view.meshes.pnlMeshNodes.photo(n.hw_photo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>' +
-            '<div class="who"><div class="n">' + U.esc(n.name) + (n.gateway === 'yes' ? ' <span class="rd-tag info"><i class="x-fa fa-globe-africa"></i> Gateway</span>' : '') + '</div>' +
+            '<div class="who"><div class="n">' + M.flagsHtml(n) + U.esc(n.name) + (n.gateway === 'yes' ? ' <span class="rd-tag info"><i class="x-fa fa-globe-africa"></i> Gateway</span>' : '') + '</div>' +
             '<div class="s">' + U.esc(n.hw_human || n.hardware || '') + (n.description ? ' · ' + U.esc(n.description) : '') + '</div></div>' +
-            M.stateHtml(n.state, 'Online', 'Offline') + '</div>' +
+            '<div class="pills">' + M.rebootHtml(n) + M.stateHtml(n.state, 'Online', 'Offline') + '</div></div>' +
             '<div class="nk">' +
             '<div><div class="k">Last seen</div><div class="v">' + U.esc(n.last_contact_human || 'Never') + '</div></div>' +
             '<div><div class="k">Uptime</div><div class="v">' + U.esc(n.uptime || '—') + '</div></div>' +
@@ -136,7 +136,8 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
             '<div class="nf">' +
             '<button class="rd-btn ghost sm" data-act="history"><i class="x-fa fa-history"></i> Commands</button>' +
             '<button class="rd-btn ghost sm" data-act="cmd"><i class="x-fa fa-terminal"></i> Run command</button>' +
-            '<button class="rd-btn ghost sm" data-act="restart"><i class="x-fa fa-power-off"></i> Restart</button>' +
+            (pending ? '<button class="rd-btn ghost sm pending" disabled title="' + M.REBOOT_TIP + '"><i class="x-fa fa-power-off"></i> Restart pending</button>' :
+                '<button class="rd-btn ghost sm" data-act="restart"><i class="x-fa fa-power-off"></i> Restart</button>') +
             '</div></div>';
     },
 
@@ -193,11 +194,22 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
         return ids.map(function (id) { var n = me.find(id); return n ? n.name : '#' + id; });
     },
 
+    /**
+     * Restart nodes. restart_nodes flips the reboot flag, so a node that already waits to reboot
+     * (until its next heartbeat) is left out: sending it again would call its restart off.
+     */
     restart: function (ids) {
-        var me = this, U = Rd.util.Ui, names = me.names(ids);
-        if (!ids.length) { return; }
+        var me = this, U = Rd.util.Ui, M = Rd.view.meshes.MeshMonitor, all = ids.length, names, waiting;
+        ids = ids.filter(function (id) { return !M.rebootPending(me.find(id)); });
+        waiting = all - ids.length;
+        names = me.names(ids);
+        if (!ids.length) {
+            if (all) { U.toast(all === 1 ? 'That node already restarts at its next heartbeat' : 'These nodes already restart at their next heartbeat'); }
+            return;
+        }
         U.confirm('Restart', 'Restart <b>' + U.esc(names.join(', ')) + '</b>? ' + (ids.length === 1 ? 'It goes' : 'They go') +
-            ' offline for a minute or two, and so do the clients on ' + (ids.length === 1 ? 'it' : 'them') + '.', function (b) {
+            ' offline for a minute or two, and so do the clients on ' + (ids.length === 1 ? 'it' : 'them') + '.' +
+            (waiting ? '<br><br>' + waiting + (waiting === 1 ? ' other node already restarts' : ' other nodes already restart') + ' at the next heartbeat; it is left as it is.' : ''), function (b) {
             if (b !== 'yes') { return; }
             me.api().restartNodes(me.meshId(), ids).then(function () {
                 U.toast('Restart sent to ' + names.join(', '));
