@@ -143,7 +143,33 @@ Ext.define('Rd.view.aps.gridApList', {
         ADMIN: {
             active      : ['ok', 'fa-play', 'Active', 'Active'],
             suspended   : ['warn', 'fa-pause', 'Suspended', 'Service suspended'],
-            inactive    : ['off', 'fa-stop', 'Inactive', 'Access point deactivated']
+            inactive    : ['off', 'fa-stop', 'Deactivated', 'Access point deactivated']
+        },
+
+        /** What each admin state does, for the confirm (as ApHelper22 builds the config). */
+        ADMIN_HELP: {
+            active      : ['Activate', 'Back to normal: every SSID goes out its usual (active) exit point.'],
+            suspended   : ['Suspend', 'The access point keeps running, but SSIDs that have an exit point <b>for suspended</b> access points go out that one instead (for example a portal that says the service is suspended). SSIDs without one keep working as usual.'],
+            inactive    : ['Deactivate', 'As with suspend, but with the exit points <b>for deactivated</b> access points.']
+        },
+
+        /**
+         * Ask, then set the admin state of the APs (ids, with names for the message); done() after.
+         * The APs reboot at their next report to pick up the change.
+         */
+        confirmAdmin: function (ids, names, state, done) {
+            var U = Rd.util.Ui, h = this.ADMIN_HELP[state], who = ids.length === 1 ? '<b>' + U.esc(names[0]) + '</b>' : ids.length + ' access points';
+            U.confirm(h[0] + (ids.length === 1 ? ' access point' : ' access points'), h[0] + ' ' + who + '?<br><br>' + h[1] +
+                '<br><br>' + (ids.length === 1 ? 'It reboots' : 'They reboot') + ' at the next report to the server to pick up the change.', function (btn) {
+                if (btn !== 'yes') { return; }
+                Rd.getApplication().getController('cAps').setAdminState(ids, state).then(function () {
+                    U.toast((state === 'active' ? 'Activated ' : state === 'suspended' ? 'Suspended ' : 'Deactivated ') + (ids.length === 1 ? names[0] : ids.length + ' access points'));
+                    if (done) { done(); }
+                }, function (err) {
+                    U.toast(U.errorText(err, 'Could not change the admin state'));
+                    if (done) { done(); }
+                });
+            });
         },
 
         /** Admin state as a tag; in a card only when it is not active (all: also active, for the list column). */

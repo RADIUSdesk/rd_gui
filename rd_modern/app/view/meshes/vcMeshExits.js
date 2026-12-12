@@ -57,6 +57,10 @@ Ext.define('Rd.view.meshes.vcMeshExits', {
             if (e.type === 'tagged_bridge' || e.type === 'tagged_bridge_l3') { tags.push('<span class="rd-tag">VLAN ' + U.esc(e.vlan) + '</span>'); }
             if (e.apply_firewall_profile) { tags.push('<span class="rd-tag"><i class="x-fa fa-shield-alt"></i> ' + U.esc(e.firewall_profile_name) + '</span>'); }
             if (e.apply_sqm_profile) { tags.push('<span class="rd-tag"><i class="x-fa fa-tachometer-alt"></i> ' + U.esc(e.sqm_profile_name) + '</span>'); }
+            if (e.admin_state === 'suspended' || e.admin_state === 'inactive') {      // AP profiles: an exit for suspended / deactivated APs
+                tags.push(e.admin_state === 'suspended' ? '<span class="rd-pill warn"><i class="x-fa fa-pause"></i> For suspended APs</span>' :
+                    '<span class="rd-pill off"><i class="x-fa fa-stop"></i> For deactivated APs</span>');
+            }
             if (!e.auto_detect) { tags.push('<span class="rd-tag" title="Auto detect is off">No auto detect</span>'); }
             return '<div class="rd-entry-row" data-id="' + e.id + '" tabindex="0" role="button">' +
                 '<div class="ic"><i class="x-fa ' + t[2] + '"></i></div>' +

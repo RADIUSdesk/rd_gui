@@ -351,9 +351,11 @@ Ext.define('Rd.controller.cApProfiles', {
         }, function () { return {}; });
     },
 
-    exitEntryPoints: function (profileId, exitId) {
+    /** adminState: for a new exit, the AP admin state it is for (an SSID goes out one exit per state). */
+    exitEntryPoints: function (profileId, exitId, adminState) {
         var p = { ap_profile_id: profileId };
         if (exitId) { p.exit_id = exitId; }
+        if (adminState) { p.admin_state = adminState; }
         return Rd.util.Session.request(this.getUrlExitEntries(), p).then(function (r) {
             return r.items || [];
         });

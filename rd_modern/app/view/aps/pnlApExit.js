@@ -53,6 +53,37 @@ Ext.define('Rd.view.aps.pnlApExit', {
             }
             if (i.cls === 'rd-switch' && i.items && i.items[1] && i.items[1].name === 'swap_octets') { i.rdAfter = true; }
         });
+        // Which admin state of the access points the exit is for, under the type cards
+        A.walk(items, function (i) {
+            var k;
+            if (!Ext.isArray(i.items)) { return; }
+            for (k = 0; k < i.items.length; k++) {
+                if (i.items[k] && i.items[k].reference === 'types') {
+                    i.items.splice(k + 1, 0, {
+                        xtype   : 'container',
+                        reference: 'adminBox',
+                        cls     : 'rd-field rd-segfield',
+                        layout  : 'auto',
+                        margin  : '12 0 0 0',
+                        items   : [
+                            { xtype: 'component', cls: 'rd-lbl', html: 'For access points that are' },
+                            {
+                                xtype       : 'segmentedbutton',
+                                reference   : 'adminState',
+                                cls         : 'rd-seg',
+                                allowDepress: false,
+                                value       : 'active',
+                                items       : [{ text: 'Active', value: 'active', iconCls: 'x-fa fa-play' }, { text: 'Suspended', value: 'suspended', iconCls: 'x-fa fa-pause' },
+                                    { text: 'Deactivated', value: 'inactive', iconCls: 'x-fa fa-stop' }],
+                                listeners   : { change: 'onAdminState' }
+                            },
+                            { xtype: 'component', reference: 'adminHint', cls: 'rd-hint', margin: '6 0 0 0' }
+                        ]
+                    });
+                    return;
+                }
+            }
+        });
         // Connect and redirect: after the portal's switches, before its DNS
         A.walk(items, function (i) {
             var k;

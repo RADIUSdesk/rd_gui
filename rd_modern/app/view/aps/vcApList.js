@@ -32,9 +32,9 @@ Ext.define('Rd.view.aps.vcApList', {
         execute     : { place: 'bulk', text: 'Run command',  icon: 'fa-terminal', todo: true },
         config      : { place: 'bulk', text: 'Config call',  icon: 'fa-cog',     todo: true },
         restart     : { place: 'bulk', text: 'Restart',      icon: 'fa-power-off', todo: true },
-        activate    : { place: 'bulk', text: 'Activate',     icon: 'fa-play',    todo: true },
-        suspend     : { place: 'bulk', text: 'Suspend service', icon: 'fa-pause', todo: true },
-        deactivate  : { place: 'bulk', text: 'Deactivate',   icon: 'fa-stop',    todo: true },
+        activate    : { place: 'bulk', text: 'Activate',     icon: 'fa-play',    fn: 'onActivateSel' },
+        suspend     : { place: 'bulk', text: 'Suspend',      icon: 'fa-pause',   fn: 'onSuspendSel' },
+        deactivate  : { place: 'bulk', text: 'Deactivate',   icon: 'fa-stop',    fn: 'onDeactivateSel' },
         sprkPie     : { skip: true },
         totals      : { skip: true },
         'delete'    : { place: 'bulk', text: 'Delete',       icon: 'fa-trash',   fn: 'onBulkDelete', cls: 'danger' }
@@ -90,6 +90,19 @@ Ext.define('Rd.view.aps.vcApList', {
     onProfileSel: function () {
         var r = this.one();
         if (r) { this.redirectTo(Rd.getApplication().getController('cApProfiles').pageHash(r.get('ap_profile_id'))); }
+    },
+
+    onActivateSel: function () { this.adminSel('active'); },
+    onSuspendSel: function () { this.adminSel('suspended'); },
+    onDeactivateSel: function () { this.adminSel('inactive'); },
+
+    adminSel: function (state) {
+        var me = this, sel = me.selected();
+        if (!sel.length) { return; }
+        Rd.view.aps.gridApList.confirmAdmin(me.ids(), sel.map(function (r) { return r.get('name'); }), state, function () {
+            me.onClearSelection();
+            me.store.load();
+        });
     },
 
     onBulkDelete: function () {

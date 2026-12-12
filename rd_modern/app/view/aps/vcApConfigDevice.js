@@ -29,9 +29,14 @@ Ext.define('Rd.view.aps.vcApConfigDevice', {
         Rd.view.aps.vcApDevices.prototype.reload.call(this);
     },
 
+    /** One access point: no boxes, its admin state bar always shows. */
+    PICKS: false,
+
     render: function () {
         var me = this;
         if (me.items) { me.items = me.items.filter(function (n) { return n.id === me.only; }); }
+        me.picks = [me.only];
+        me.lookup('adminClear').hide();
         me.callParent();
         me.lookup('title').setHtml('<b>Device</b> <span class="rd-muted">Tap it to change its settings</span>');
     },

@@ -40,7 +40,10 @@ Ext.define('Rd.controller.cAps', {
         urlIndex    : '/cake4/rd_cake/aps/index.json',
         urlMenu     : '/cake4/rd_cake/ap-profiles/menu_for_aps_grid.json',
         urlInfo     : '/cake4/rd_cake/aps/get-info.json',
-        urlDelete   : '/cake4/rd_cake/ap-profiles/ap_profile_ap_delete.json'
+        urlDelete   : '/cake4/rd_cake/ap-profiles/ap_profile_ap_delete.json',
+        urlActivate : '/cake4/rd_cake/ap-actions/activate-aps.json',
+        urlSuspend  : '/cake4/rd_cake/ap-actions/suspend-aps.json',
+        urlDeactivate: '/cake4/rd_cake/ap-actions/deactivate-aps.json'
     },
 
     routes: {
@@ -132,6 +135,16 @@ Ext.define('Rd.controller.cAps', {
         return Rd.util.Session.request(this.getUrlInfo(), { apId: apId }).then(function (r) {
             return r.data || {};
         });
+    },
+
+    /**
+     * Set the admin state of APs: 'active', 'suspended' or 'inactive' (Classic's Activate,
+     * Suspend and Deactivate). The backend also flags each AP to reboot at its next report, so
+     * it fetches its settings again.
+     */
+    setAdminState: function (ids, state) {
+        var url = { active: this.getUrlActivate(), suspended: this.getUrlSuspend(), inactive: this.getUrlDeactivate() }[state];
+        return Rd.util.Session.request(url, null, 'POST', { aps: ids.map(function (id) { return { id: id }; }) });
     },
 
     del: function (ids) {
