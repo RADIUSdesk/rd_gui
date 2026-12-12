@@ -37,6 +37,13 @@
  *   #cloud/:cloudId/meshes          mesh networks in a given cloud
  *   #cloud/:cloudId/meshes/:meshId          one mesh on its own page (Overview)
  *   #cloud/:cloudId/meshes/:meshId/:part    ... another screen of that mesh's menu
+ *   #ap-profiles                    APdesk AP profiles in the current cloud
+ *   #cloud/:cloudId/ap-profiles     AP profiles in a given cloud
+ *   #cloud/:cloudId/ap-profiles/:profileId        one AP profile on its own page (Overview)
+ *   #cloud/:cloudId/ap-profiles/:profileId/:part  ... another screen of that profile's menu
+ *   #cloud/:cloudId/aps             every access point of the cloud
+ *   #cloud/:cloudId/aps/:apId       one access point on its own page (Overview)
+ *   #cloud/:cloudId/aps/:apId/:part ... another screen of that AP's menu
  *   #settings                       your own settings (drawer over the current page)
  *
  * Every route except #login is guarded: without a valid token the app remembers the
@@ -124,6 +131,8 @@ Ext.define('Rd.Application', {
         'cMeshes',
         'cMeshNodeLists',
         'cUnknownNodes',
+        'cApProfiles',
+        'cAps',
         'cSettings'
     ],
 

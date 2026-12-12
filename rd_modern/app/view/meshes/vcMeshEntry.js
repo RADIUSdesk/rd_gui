@@ -39,6 +39,10 @@ Ext.define('Rd.view.meshes.vcMeshEntry', {
         return Rd.getApplication().getController('cMeshes');
     },
 
+    /** What subclasses for other pages (an AP profile's SSIDs) change. */
+    ID_PARAM: 'mesh_id',
+    OF_TEXT : 'SSID of this mesh',
+
     field: function (name) {
         return this.lookup('form').down('field[name=' + name + ']');
     },
@@ -76,7 +80,7 @@ Ext.define('Rd.view.meshes.vcMeshEntry', {
     renderHead: function (title, sub) {
         var me = this, U = Rd.util.Ui;
         me.lookup('head').setHtml('<div class="row"><div class="rd-avatar lg"><i class="x-fa fa-wifi"></i></div><div class="who"><h3>' + U.esc(title) + '</h3>' +
-            '<div class="s">' + U.esc(sub || 'SSID of this mesh') + '</div></div>' +
+            '<div class="s">' + U.esc(sub || me.OF_TEXT) + '</div></div>' +
             '<button class="rd-iconbtn-raw" data-act="close" aria-label="Close">' + U.icon('x') + '</button></div>');
         me.lookup('head').el.down('[data-act=close]').on('click', function () { me.onCancel(); });
     },
@@ -120,7 +124,7 @@ Ext.define('Rd.view.meshes.vcMeshEntry', {
             if (f.setError) { f.setError(null); }
         });
         if (!d.permanent_user_id) { pu.setValue(null); }
-        me.renderHead(me.entryId ? (d.name || 'Entry point') : 'New entry point', me.entryId ? 'SSID of this mesh' : null);
+        me.renderHead(me.entryId ? (d.name || 'Entry point') : 'New entry point', me.entryId ? me.OF_TEXT : null);
         me.lookup('schedule').setHtml(d.chk_schedule ?
             '<i class="x-fa fa-clock"></i> This SSID is on a schedule. It is kept when you save here; change it in the Classic GUI.' :
             'Always on. Schedules are set in the Classic GUI for now.');
@@ -191,7 +195,8 @@ Ext.define('Rd.view.meshes.vcMeshEntry', {
     },
 
     values: function () {
-        var me = this, out = { mesh_id: me.meshId }, d = me.loaded || {};
+        var me = this, out = {}, d = me.loaded || {};
+        out[me.ID_PARAM] = me.meshId;
         me.lookup('form').getFields(false).forEach(function (f) {
             var n = f.getName && f.getName(), v;
             if (!n || f.getDisabled()) { return; }

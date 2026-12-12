@@ -15,7 +15,8 @@ Ext.define('Rd.view.main.vcMain', {
         { id: 'profiles', text: 'Profiles', icon: 'sliders', href: '#profiles' },
         { id: 'profile-components', text: 'Profile components', icon: 'puzzle', href: '#profile-components' },
         { group: 'Networks' },
-        { id: 'meshes', text: 'Mesh networks', icon: 'mesh', href: '#meshes' }
+        { id: 'meshes', text: 'Mesh networks', icon: 'mesh', href: '#meshes' },
+        { id: 'ap-profiles', text: 'AP profiles', icon: 'ap', href: '#ap-profiles' }
     ],
 
     init: function () {

@@ -121,8 +121,9 @@ Ext.define('Rd.view.meshes.MeshMonitor', {
 
         // ------------------------------------------------------------ Chart
 
-        /** A stacked bar chart of data_in / data_out per time_unit (hour or day). */
-        chart: function (ref, height) {
+        /** A stacked bar chart of data_in / data_out per time_unit (hour or day); titles: what the two are ('' for none). */
+        chart: function (ref, height, titles) {
+            titles = titles || ['Data in', 'Data out'];
             return {
                 xtype       : 'container',
                 cls         : 'rd-mon-chart',
@@ -153,7 +154,7 @@ Ext.define('Rd.view.meshes.MeshMonitor', {
                     }],
                     series: [{
                         type        : 'bar',
-                        title       : ['Data in', 'Data out'],
+                        title       : titles,
                         xField      : 'time_unit',
                         yField      : ['data_in', 'data_out'],
                         stacked     : true,
@@ -165,9 +166,9 @@ Ext.define('Rd.view.meshes.MeshMonitor', {
                             hideDelay   : 0,
                             renderer    : function (tooltip, record) {
                                 var U = Rd.util.Ui;
-                                tooltip.setHtml('<b>' + U.esc(record.get('label')) + '</b><br>' +
-                                    'Data in <b>' + U.bytes(record.get('data_in')) + '</b><br>' +
-                                    'Data out <b>' + U.bytes(record.get('data_out')) + '</b>');
+                                tooltip.setHtml('<b>' + U.esc(record.get('label')) + '</b>' +
+                                    (titles[0] ? '<br>' + titles[0] + ' <b>' + U.bytes(record.get('data_in')) + '</b>' : '') +
+                                    (titles[1] ? '<br>' + titles[1] + ' <b>' + U.bytes(record.get('data_out')) + '</b>' : ''));
                             }
                         }
                     }]

@@ -24,7 +24,7 @@ Ext.define('Rd.view.meshes.vcUnknownNodes', {
         back        : { place: 'head', text: 'Mesh networks', icon: 'fa-arrow-left', fn: 'onBack', cls: 'ghost' },
         nodes       : { place: 'head', text: 'Mesh nodes', icon: 'fa-sitemap', fn: 'onNodes' },
         attachMesh  : { place: 'bulk', text: 'Add to mesh', icon: 'fa-plus', fn: 'onAttachSel', single: true, cls: 'primary' },
-        attachAp    : { place: 'bulk', text: 'Add to AP profile', icon: 'fa-wifi', todo: true },
+        attachAp    : { place: 'bulk', text: 'Add to AP profile', icon: 'fa-wifi', fn: 'onAttachApSel', single: true },
         redirect    : { place: 'bulk', text: 'Redirect', icon: 'fa-random', fn: 'onRedirectSel', single: true },
         'delete'    : { place: 'bulk', text: 'Delete', icon: 'fa-trash', fn: 'onBulkDelete', cls: 'danger' }
     },
@@ -87,13 +87,25 @@ Ext.define('Rd.view.meshes.vcUnknownNodes', {
         if (r) { this.attach(r); }
     },
 
-    /** Pick a mesh, then the node drawer of that mesh with the MAC filled in. */
-    attach: function (r) {
-        var me = this, U = Rd.util.Ui, dlg;
+    onAttachApSel: function () {
+        var r = this.one();
+        if (r) { this.attach(r, true); }
+    },
+
+    /**
+     * Pick a mesh (or with ap, an AP profile), then the node drawer of that mesh (the AP drawer
+     * of that profile) with the MAC filled in.
+     */
+    attach: function (r, ap) {
+        var me = this, U = Rd.util.Ui, dlg, K = ap ?
+            { title: 'Add to an AP profile', field: 'AP profile', pick: 'Pick an AP profile', what: 'an access point', none: 'This cloud has no AP profile yet',
+                unit: 'access point', load: 'apProfiles', err: 'Could not load the AP profiles', drawer: Rd.view.aps.pnlApDevice } :
+            { title: 'Add to a mesh', field: 'Mesh', pick: 'Pick a mesh', what: 'a node', none: 'This cloud has no mesh yet',
+                unit: 'node', load: 'meshes', err: 'Could not load the meshes', drawer: Rd.view.meshes.pnlMeshNode };
         dlg = Ext.create({
             xtype       : 'dialog',
             cls         : 'rd-dialog',
-            title       : 'Add to a mesh',
+            title       : K.title,
             width       : 440,
             closable    : true,
             alwaysOnTop : true,
@@ -102,11 +114,11 @@ Ext.define('Rd.view.meshes.vcUnknownNodes', {
             items: [{
                 xtype   : 'component',
                 cls     : 'rd-hint',
-                html    : 'Add <b class="mono">' + U.esc(r.get('mac')) + '</b> as a node. Next you pick its model and name; it gets its settings the next time it asks.'
+                html    : 'Add <b class="mono">' + U.esc(r.get('mac')) + '</b> as ' + K.what + '. Next you pick its model and name; it gets its settings the next time it asks.'
             }, {
                 xtype       : 'combobox',
                 itemId      : 'mesh',
-                label       : 'Mesh',
+                label       : K.field,
                 placeholder : 'Loading…',
                 required    : true,
                 queryMode   : 'local',
@@ -114,7 +126,7 @@ Ext.define('Rd.view.meshes.vcUnknownNodes', {
                 forceSelection: true,
                 displayField: 'name',
                 valueField  : 'id',
-                itemTpl     : '<div class="rd-hwopt"><div><b>{name:htmlEncode}</b><div class="s">{nodes} node<tpl if="nodes != 1">s</tpl></div></div></div>',
+                itemTpl     : '<div class="rd-hwopt"><div><b>{name:htmlEncode}</b><div class="s">{nodes} ' + K.unit + '<tpl if="nodes != 1">s</tpl></div></div></div>',
                 store       : { fields: ['id', 'name', 'nodes'], data: [] }
             }],
             buttons: [{
@@ -128,9 +140,9 @@ Ext.define('Rd.view.meshes.vcUnknownNodes', {
                 disabled: true,
                 handler : function () {
                     var f = dlg.down('#mesh'), m = f.getSelection();
-                    if (!m) { f.setError('Pick a mesh'); return; }
+                    if (!m) { f.setError(K.pick); return; }
                     dlg.destroy();
-                    Rd.view.meshes.pnlMeshNode.open(m.get('id'), null, function () {
+                    K.drawer.open(m.get('id'), null, function () {
                         Rd.util.Ui.toast('Added ' + r.get('mac') + ' to ' + m.get('name') + '. It gets its settings the next time it asks.');
                         me.onClearSelection();
                         me.store.load();
@@ -139,17 +151,17 @@ Ext.define('Rd.view.meshes.vcUnknownNodes', {
             }]
         });
         dlg.show();
-        me.api().meshes().then(function (list) {
+        me.api()[K.load]().then(function (list) {
             var f;
             if (dlg.destroyed) { return; }
             f = dlg.down('#mesh');
             f.getStore().setData(list);
-            f.setPlaceholder(list.length ? 'Pick a mesh' : 'This cloud has no mesh yet');
+            f.setPlaceholder(list.length ? K.pick : K.none);
             if (list.length === 1) { f.setValue(list[0].id); }
             dlg.down('#next').setDisabled(!list.length);
         }, function (err) {
             if (dlg.destroyed) { return; }
-            U.toast(U.errorText(err, 'Could not load the meshes'));
+            U.toast(U.errorText(err, K.err));
         });
     },
 

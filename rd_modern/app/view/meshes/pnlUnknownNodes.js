@@ -7,7 +7,8 @@ Ext.define('Rd.view.meshes.pnlUnknownNodes', {
         'Rd.view.meshes.vcUnknownNodes',
         'Rd.view.meshes.gridUnknownNodes',
         'Rd.view.meshes.pnlMeshNodes',
-        'Rd.view.meshes.pnlMeshNode'
+        'Rd.view.meshes.pnlMeshNode',
+        'Rd.view.aps.pnlApDevice'
     ],
 
     controller          : 'vcUnknownNodes',
