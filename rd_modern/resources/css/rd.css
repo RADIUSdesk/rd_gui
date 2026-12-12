@@ -1086,7 +1086,8 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-mon-node.reboot.off { border-left-color:var(--bad); }
 .rd-mon-node .nh .pills { display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
 .rd-rebootpill { cursor:help; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent); } .rd-rebootpill i { font-size:10px; margin-right:2px; }
-.rd-mon-node .nf button.pending, .rd-mon-node .nf button.pending:hover { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 50%, var(--line)); background:transparent; cursor:help; }
+.rd-mon-node .nf button.pending { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 50%, var(--line)); background:transparent; }
+.rd-mon-node .nf button.pending:hover { background:var(--warn-soft); color:var(--warn); border-color:var(--warn); }
 .rd-mon-node .nf button.pending i { color:var(--warn); }
 
 /* How a node or AP gets online (Rd.view.meshes.Uplink): a chip, coloured by signal, and its detail */

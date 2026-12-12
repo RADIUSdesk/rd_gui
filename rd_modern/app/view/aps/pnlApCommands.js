@@ -13,26 +13,22 @@ Ext.define('Rd.view.aps.pnlApCommands', {
 
     statics: {
         /**
-         * Ask, then flag the APs to reboot at their next report (Classic's Restart). aps: [{ id, name,
-         * reboot_flag }]. The backend flips the flag, so an AP that already waits to reboot (after an
-         * edit, say) is left out: sending it would call its reboot off.
+         * Ask, then send Restart to the APs (Classic's Restart): each reboots at its next report.
+         * aps: [{ id, name, reboot_flag }]. As in Classic it is a toggle: an AP that waits to reboot
+         * (after an edit, say) has that reboot called off.
          */
         confirmRestart: function (aps, done) {
-            var U = Rd.util.Ui, todo = aps.filter(function (a) { return !a.reboot_flag; }), ids = todo.map(function (a) { return a.id; }),
-                names = todo.map(function (a) { return a.name; }), who = ids.length === 1 ? '<b>' + U.esc(names[0]) + '</b>' : ids.length + ' access points',
-                waiting = aps.length - todo.length;
-            if (!ids.length) {
-                U.toast(aps.length === 1 ? aps[0].name + ' already reboots at its next report' : 'These already reboot at their next report');
-                return;
-            }
-            U.confirm('Restart', 'Restart ' + who + '?<br><br>' + (ids.length === 1 ? 'It reboots when it next reports' : 'They reboot when they next report') +
-                ' to the server; Wi-Fi drops for a minute or two.' + (waiting ? '<br><br>' + waiting + (waiting === 1 ? ' other already reboots' : ' others already reboot') + ' at the next report.' : ''), function (b) {
+            var U = Rd.util.Ui, p;
+            if (!aps.length) { return; }
+            p = Rd.view.meshes.MeshMonitor.restartPlan(aps, ['access point', 'access points'], ['It reboots when it next reports to the server; Wi-Fi drops for a minute or two.', 'They reboot when they next report to the server; Wi-Fi drops for a minute or two.']);
+            U.confirm(p.title, p.html, function (b) {
                 if (b !== 'yes') { return; }
-                Rd.getApplication().getController('cAps').restart(ids).then(function () {
-                    U.toast('Restart sent to ' + (ids.length === 1 ? names[0] : ids.length + ' access points'));
+                Rd.getApplication().getController('cAps').restart(aps.map(function (a) { return a.id; })).then(function () {
+                    U.toast(p.toast);
                     if (done) { done(); }
                 }, function (err) {
-                    U.toast(U.errorText(err, 'Could not restart'));
+                    U.toast(U.errorText(err, 'Could not send the restart'));
+                    if (done) { done(); }
                 });
             });
         }

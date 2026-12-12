@@ -136,7 +136,7 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
             '<div class="nf">' +
             '<button class="rd-btn ghost sm" data-act="history"><i class="x-fa fa-history"></i> Commands</button>' +
             '<button class="rd-btn ghost sm" data-act="cmd"><i class="x-fa fa-terminal"></i> Run command</button>' +
-            (pending ? '<button class="rd-btn ghost sm pending" disabled title="' + M.REBOOT_TIP + '"><i class="x-fa fa-power-off"></i> Restart pending</button>' :
+            (pending ? '<button class="rd-btn ghost sm pending" data-act="restart" title="Restart pending: it reboots at its next heartbeat. Cancel it to restart later."><i class="x-fa fa-undo"></i> Cancel restart</button>' :
                 '<button class="rd-btn ghost sm" data-act="restart"><i class="x-fa fa-power-off"></i> Restart</button>') +
             '</div></div>';
     },
@@ -194,7 +194,7 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
         return ids.map(function (id) { var n = me.find(id); return n ? n.name : '#' + id; });
     },
 
-    /** Restart nodes (cMeshes.confirmRestart leaves out those already waiting for their next heartbeat). */
+    /** Send Restart to nodes; as in Classic, a node that waits for its restart has it cancelled (cMeshes.confirmRestart). */
     restart: function (ids) {
         var me = this;
         me.api().confirmRestart(ids.map(function (id) {

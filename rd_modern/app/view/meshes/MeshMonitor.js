@@ -119,7 +119,7 @@ Ext.define('Rd.view.meshes.MeshMonitor', {
             return f === true || f === 1 || f === '1';
         },
 
-        REBOOT_TIP: 'Restart pending: it reboots at its next heartbeat, which clears the flag',
+        REBOOT_TIP: 'Restart pending: it reboots at its next heartbeat, which clears the flag (Restart again cancels it)',
 
         /**
          * Classic's glyphs before a node or AP name: restart pending (orange power), a node that
@@ -146,6 +146,32 @@ Ext.define('Rd.view.meshes.MeshMonitor', {
                 f.push('<i class="x-fa fa-shield-alt rd-flag vpn-' + n.vpn + '" title="VPN tunnels ' + (n.vpn === 'up' ? 'up' : 'down (one or more)') + '"></i>');
             }
             return f.length ? '<span class="rd-flags">' + f.join('') + '</span>' : '';
+        },
+
+        /**
+         * Classic's restart is a toggle: it flips reboot_flag, so a device that waits to restart has
+         * that restart called off (a way to back off and restart later); the others restart.
+         * items: [{ name, reboot_flag }]; noun and how (what a restart does): [one, many]. Gives the
+         * confirm's title and text, and the toast for when it is sent.
+         */
+        restartPlan: function (items, noun, how) {
+            var me = this, U = Rd.util.Ui, go = items.filter(function (i) { return !me.rebootPending(i); }), off = items.filter(function (i) { return me.rebootPending(i); }),
+                n = function (k) { return k + ' ' + noun[k === 1 ? 0 : 1]; },
+                list = function (a) { return a.length <= 5 ? ': <b>' + U.esc(a.map(function (i) { return i.name; }).join(', ')) + '</b>' : ''; },
+                parts = [];
+            if (go.length) {
+                parts.push(n(go.length) + ' will restart' + list(go) + '. ' + how[go.length === 1 ? 0 : 1]);
+            }
+            if (off.length) {
+                parts.push(off.length + ' pending ' + (off.length === 1 ? 'restart' : 'restarts') + ' will be cancelled' + list(off) + '. ' +
+                    (off.length === 1 ? 'It keeps' : 'They keep') + ' running; send Restart again when it suits.');
+            }
+            return {
+                title   : go.length ? 'Restart' : 'Cancel restart',
+                html    : parts.join('<br><br>'),
+                toast   : [go.length ? 'Restart sent to ' + (go.length === 1 ? go[0].name : n(go.length)) : '',
+                    off.length ? (off.length === 1 ? 'Restart of ' + off[0].name + ' cancelled' : off.length + ' pending restarts cancelled') : ''].filter(Boolean).join(' · ')
+            };
         },
 
         /** A pill for a pending restart (or ''). */

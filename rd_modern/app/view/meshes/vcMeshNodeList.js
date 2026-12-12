@@ -2,7 +2,8 @@
  * Every node of every mesh. A row tap opens the node in the same drawer as its mesh's Nodes
  * screen; Open mesh goes to its mesh. Classic's Add (pick a mesh first) is the mesh's own
  * Nodes screen or Unknown nodes here. Restart (Classic's power button) works on the selected
- * nodes of any mesh; commands stay on the mesh's monitor screens.
+ * nodes of any mesh, and cancels the restart of a node that still waits for it; commands stay
+ * on the mesh's monitor screens.
  */
 Ext.define('Rd.view.meshes.vcMeshNodeList', {
     extend  : 'Rd.view.common.vcList',
@@ -78,7 +79,7 @@ Ext.define('Rd.view.meshes.vcMeshNodeList', {
         if (r) { this.redirectTo(Rd.getApplication().getController('cMeshes').meshHash(r.get('mesh_id'), 'nodes')); }
     },
 
-    /** Restart the selected nodes; those already waiting for their next heartbeat are left out. */
+    /** Send Restart to the selected nodes; as in Classic, a pending restart is cancelled instead. */
     onRestartSel: function () {
         var me = this, sel = me.selected();
         if (!sel.length) { return; }

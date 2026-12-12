@@ -584,26 +584,20 @@ Ext.define('Rd.controller.cMeshes', {
     },
 
     /**
-     * Ask, then restart nodes (nodes: [{ id, name, reboot_flag, mesh_id }]); done() after.
-     * restart_nodes flips the reboot flag, so a node that already waits to reboot (until its
-     * next heartbeat) is left out: sending it again would call its restart off.
+     * Ask, then send Restart to the nodes (nodes: [{ id, name, reboot_flag, mesh_id }]); done()
+     * after. As in Classic it is a toggle: a node that waits for its restart has it called off.
      */
     confirmRestart: function (nodes, done) {
-        var me = this, U = Rd.util.Ui, M = Rd.view.meshes.MeshMonitor, todo = nodes.filter(function (n) { return !M.rebootPending(n); }),
-            waiting = nodes.length - todo.length, names = todo.map(function (n) { return n.name; }), ids = todo.map(function (n) { return n.id; });
-        if (!todo.length) {
-            if (nodes.length) { U.toast(nodes.length === 1 ? nodes[0].name + ' already restarts at its next heartbeat' : 'These nodes already restart at their next heartbeat'); }
-            return;
-        }
-        U.confirm('Restart', 'Restart ' + (todo.length <= 5 ? '<b>' + U.esc(names.join(', ')) + '</b>' : todo.length + ' nodes') + '? ' + (todo.length === 1 ? 'It goes' : 'They go') +
-            ' offline for a minute or two, and so do the clients on ' + (todo.length === 1 ? 'it' : 'them') + '.' +
-            (waiting ? '<br><br>' + waiting + (waiting === 1 ? ' other node already restarts' : ' other nodes already restart') + ' at the next heartbeat and ' + (waiting === 1 ? 'is' : 'are') + ' left as ' + (waiting === 1 ? 'it is' : 'they are') + '.' : ''), function (b) {
+        var me = this, U = Rd.util.Ui, p;
+        if (!nodes.length) { return; }
+        p = Rd.view.meshes.MeshMonitor.restartPlan(nodes, ['node', 'nodes'], ['It goes offline for a minute or two, and so do its clients.', 'They go offline for a minute or two, and so do their clients.']);
+        U.confirm(p.title, p.html, function (b) {
             if (b !== 'yes') { return; }
-            me.restartNodes(todo[0].mesh_id, ids).then(function () {
-                U.toast('Restart sent to ' + (todo.length <= 3 ? names.join(', ') : todo.length + ' nodes'));
+            me.restartNodes(nodes[0].mesh_id, nodes.map(function (n) { return n.id; })).then(function () {
+                U.toast(p.toast);
                 if (done) { done(); }
             }, function (err) {
-                U.toast(U.errorText(err, 'Could not restart'));
+                U.toast(U.errorText(err, 'Could not send the restart'));
                 if (done) { done(); }
             });
         });
