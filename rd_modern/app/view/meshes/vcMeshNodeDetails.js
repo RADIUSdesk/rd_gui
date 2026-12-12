@@ -194,30 +194,13 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
         return ids.map(function (id) { var n = me.find(id); return n ? n.name : '#' + id; });
     },
 
-    /**
-     * Restart nodes. restart_nodes flips the reboot flag, so a node that already waits to reboot
-     * (until its next heartbeat) is left out: sending it again would call its restart off.
-     */
+    /** Restart nodes (cMeshes.confirmRestart leaves out those already waiting for their next heartbeat). */
     restart: function (ids) {
-        var me = this, U = Rd.util.Ui, M = Rd.view.meshes.MeshMonitor, all = ids.length, names, waiting;
-        ids = ids.filter(function (id) { return !M.rebootPending(me.find(id)); });
-        waiting = all - ids.length;
-        names = me.names(ids);
-        if (!ids.length) {
-            if (all) { U.toast(all === 1 ? 'That node already restarts at its next heartbeat' : 'These nodes already restart at their next heartbeat'); }
-            return;
-        }
-        U.confirm('Restart', 'Restart <b>' + U.esc(names.join(', ')) + '</b>? ' + (ids.length === 1 ? 'It goes' : 'They go') +
-            ' offline for a minute or two, and so do the clients on ' + (ids.length === 1 ? 'it' : 'them') + '.' +
-            (waiting ? '<br><br>' + waiting + (waiting === 1 ? ' other node already restarts' : ' other nodes already restart') + ' at the next heartbeat; it is left as it is.' : ''), function (b) {
-            if (b !== 'yes') { return; }
-            me.api().restartNodes(me.meshId(), ids).then(function () {
-                U.toast('Restart sent to ' + names.join(', '));
-                me.load();
-            }, function (err) {
-                U.toast(U.errorText(err, 'Could not restart'));
-            });
-        });
+        var me = this;
+        me.api().confirmRestart(ids.map(function (id) {
+            var n = me.find(id) || { id: id, name: '#' + id };
+            return { id: id, name: n.name, reboot_flag: n.reboot_flag, mesh_id: me.meshId() };
+        }), function () { me.load(); });
     },
 
     command: function (ids, history) {
