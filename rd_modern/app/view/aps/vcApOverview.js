@@ -3,7 +3,7 @@ Ext.define('Rd.view.aps.vcApOverview', {
     extend  : 'Rd.view.meshes.vcMeshMonitor',
     alias   : 'controller.vcApOverview',
 
-    requires: ['Rd.view.meshes.vcMeshMonitor'],
+    requires: ['Rd.view.meshes.vcMeshMonitor', 'Rd.view.meshes.Uplink'],
 
     api: function () {
         return Rd.getApplication().getController('cAps');
@@ -34,7 +34,8 @@ Ext.define('Rd.view.aps.vcApOverview', {
         var me = this, U = Rd.util.Ui, M = Rd.view.meshes.MeshMonitor, A = Rd.view.aps.gridApList, P = Rd.getApplication().getController('cApProfiles'),
             ssids = i.ssids || [], users = ssids.reduce(function (n, s) { return n + (parseInt(s.users, 10) || 0); }, 0),
             p = a.uptimhistpct || [], up = parseFloat(p[0]) || 0, down = parseFloat(p[1]) || 0,
-            avail = a.last_contact && up + down ? Math.min(100, Math.round(up / (up + down) * 100)) : null, rows = [], newest;
+            avail = a.last_contact && up + down ? Math.min(100, Math.round(up / (up + down) * 100)) : null, rows = [], newest,
+            L = Rd.view.meshes.Uplink, net = Ext.apply({}, { state: i.state }, a);
 
         me.lookup('kpis').setHtml([
             ['fa-wifi', 'State', M.stateHtml(i.state, 'Online', 'Offline'), i.state === 'never' ? 'Has not reported yet' : 'Last seen ' + U.esc(i.last_contact_human || '') + (i.state === 'up' ? ' ago' : ''), i.state === 'up' ? 'ok' : i.state === 'down' ? 'warn' : ''],
@@ -48,10 +49,11 @@ Ext.define('Rd.view.aps.vcApOverview', {
 
         rows.push(['Profile', '<a class="rd-link" href="#' + P.pageHash(a.ap_profile_id) + '">' + U.esc(a.ap_profile || '') + '</a>']);
         rows.push(['Admin state', A.adminHtml(a.admin_state, true) || '—']);
-        rows.push(['Public IP', '<span class="mono">' + U.esc(i.last_contact_from_ip || '—') + '</span>' +
+        rows.push(['Internet', L.badgeHtml(net, { ap: true })]);
+        rows.push(['<span title="The public address the access point reports in from">Reports from IP</span>', '<span class="mono">' + U.esc(i.last_contact_from_ip || '—') + '</span>' +
             (a.city || a.country_name ? ' <span class="rd-muted">' + U.esc([a.city, a.country_name].filter(Boolean).join(', ')) + '</span>' : '')]);
-        rows.push(['LAN', i.lan_ip ? '<span class="mono">' + U.esc(i.lan_ip) + '</span> <span class="rd-muted">' + U.esc((i.lan_proto || '').toUpperCase()) +
-            (i.lan_gw ? ' via <span class="mono">' + U.esc(i.lan_gw) + '</span>' : '') + '</span>' : '<span class="rd-muted">Not reported</span>']);
+        rows.push(['LAN IP', i.lan_ip ? '<span class="mono">' + U.esc(i.lan_ip) + '</span>' + (i.lan_gw ? ' <span class="rd-muted">gateway</span> <span class="mono">' + U.esc(i.lan_gw) + '</span>' : '') +
+            (i.lan_proto ? ' <span class="rd-muted">(' + U.esc(i.lan_proto.toUpperCase()) + ')</span>' : '') : '<span class="rd-muted">Not reported</span>']);
         rows.push(['MAC', '<span class="mono">' + U.esc(a.mac || '') + '</span>']);
         if (a.description) { rows.push(['Description', U.esc(a.description)]); }
         rows.push(['Config fetched', U.esc(a.config_fetched ? a.config_fetched_human : 'Never')]);
@@ -73,6 +75,7 @@ Ext.define('Rd.view.aps.vcApOverview', {
                     return '<tr><td><i class="x-fa fa-wifi rd-muted"></i> ' + U.esc(s.name) + '</td><td class="num">' + (parseInt(s.users, 10) || 0) + '</td><td class="num">' + U.esc(me.data(s.data)) + '</td></tr>';
                 }).join('') + '</tbody></table>' : '<div class="rd-muted">This profile has no SSIDs yet.</div>') +
             '</section>' +
+            (L.hasDetail(net) ? '<section class="rd-mon-node rd-apov-net">' + L.detailHtml(net) + '</section>' : '') +
             '</div>');
     }
 });

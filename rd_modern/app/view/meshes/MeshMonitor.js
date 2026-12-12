@@ -113,6 +113,72 @@ Ext.define('Rd.view.meshes.MeshMonitor', {
                 '<span class="rd-pill ' + (state === 'never' ? 'idle' : 'off') + '"><span class="rd-dot"></span>' + (state === 'never' ? 'Never seen' : (downText || 'Offline')) + '</span>';
         },
 
+        /** A node or AP waits to reboot: the backend sets reboot_flag and clears it at the next heartbeat. */
+        rebootPending: function (n) {
+            var f = n && n.reboot_flag;
+            return f === true || f === 1 || f === '1';
+        },
+
+        REBOOT_TIP: 'Restart pending: it reboots at its next heartbeat, which clears the flag (Restart again cancels it)',
+
+        /**
+         * Classic's glyphs before a node or AP name: restart pending (orange power), a node that
+         * gets online through the mesh (share; with opts.gw a gateway gets a globe, where no
+         * Gateway tag says so already) and, with opts.ap, an AP's own Wi-Fi settings (tag) and
+         * VPN tunnels up or down (shield). '' when none applies.
+         */
+        flagsHtml: function (n, opts) {
+            var f = [];
+            opts = opts || {};
+            if (this.rebootPending(n)) {
+                f.push('<i class="x-fa fa-power-off rd-flag reboot" title="' + this.REBOOT_TIP + '"></i>');
+            }
+            if (!opts.ap && n.gateway === 'no') {
+                f.push('<i class="x-fa fa-share-alt rd-flag mesh" title="Mesh node: it gets online through the other nodes"></i>');
+            }
+            if (!opts.ap && opts.gw && n.gateway === 'yes') {
+                f.push('<i class="x-fa fa-globe-africa rd-flag gw" title="Gateway: it has its own way to the internet"></i>');
+            }
+            if (opts.ap && n.override_flag) {
+                f.push('<i class="x-fa fa-tag rd-flag override" title="Own Wi-Fi settings: this access point overrides an SSID or key of its profile"></i>');
+            }
+            if (opts.ap && (n.vpn === 'up' || n.vpn === 'down')) {
+                f.push('<i class="x-fa fa-shield-alt rd-flag vpn-' + n.vpn + '" title="VPN tunnels ' + (n.vpn === 'up' ? 'up' : 'down (one or more)') + '"></i>');
+            }
+            return f.length ? '<span class="rd-flags">' + f.join('') + '</span>' : '';
+        },
+
+        /**
+         * Classic's restart is a toggle: it flips reboot_flag, so a device that waits to restart has
+         * that restart called off (a way to back off and restart later); the others restart.
+         * items: [{ name, reboot_flag }]; noun and how (what a restart does): [one, many]. Gives the
+         * confirm's title and text, and the toast for when it is sent.
+         */
+        restartPlan: function (items, noun, how) {
+            var me = this, U = Rd.util.Ui, go = items.filter(function (i) { return !me.rebootPending(i); }), off = items.filter(function (i) { return me.rebootPending(i); }),
+                n = function (k) { return k + ' ' + noun[k === 1 ? 0 : 1]; },
+                list = function (a) { return a.length <= 5 ? ': <b>' + U.esc(a.map(function (i) { return i.name; }).join(', ')) + '</b>' : ''; },
+                parts = [];
+            if (go.length) {
+                parts.push(n(go.length) + ' will restart' + list(go) + '. ' + how[go.length === 1 ? 0 : 1]);
+            }
+            if (off.length) {
+                parts.push(off.length + ' pending ' + (off.length === 1 ? 'restart' : 'restarts') + ' will be cancelled' + list(off) + '. ' +
+                    (off.length === 1 ? 'It keeps' : 'They keep') + ' running; send Restart again when it suits.');
+            }
+            return {
+                title   : go.length ? 'Restart' : 'Cancel restart',
+                html    : parts.join('<br><br>'),
+                toast   : [go.length ? 'Restart sent to ' + (go.length === 1 ? go[0].name : n(go.length)) : '',
+                    off.length ? (off.length === 1 ? 'Restart of ' + off[0].name + ' cancelled' : off.length + ' pending restarts cancelled') : ''].filter(Boolean).join(' · ')
+            };
+        },
+
+        /** A pill for a pending restart (or ''). */
+        rebootHtml: function (n) {
+            return this.rebootPending(n) ? '<span class="rd-pill warn rd-rebootpill" title="' + this.REBOOT_TIP + '"><i class="x-fa fa-power-off"></i> Restart pending</span>' : '';
+        },
+
         /** A horizontal share bar (0–1) with a label after it. */
         shareHtml: function (part, label) {
             return '<span class="rd-share"><span class="b"><span style="width:' + Math.max(1, Math.round((part || 0) * 100)) + '%"></span></span>' +

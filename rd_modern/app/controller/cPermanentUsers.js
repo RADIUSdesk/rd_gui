@@ -25,6 +25,8 @@ Ext.define('Rd.controller.cPermanentUsers', {
         urlDelete           : '/cake4/rd_cake/permanent-users/delete.json',
         urlExportCsv        : '/cake4/rd_cake/permanent-users/export-csv',
         urlViewBasic        : '/cake4/rd_cake/permanent-users/view-basic-info.json',
+        urlRealmVlans       : '/cake4/rd_cake/realm-vlans/cmb-index.json',
+        urlSessionLimits    : '/cake4/rd_cake/utilities/session-limits.json',
         urlEditBasic        : '/cake4/rd_cake/permanent-users/edit-basic-info.json',
         urlViewPersonal     : '/cake4/rd_cake/permanent-users/view-personal-info.json',
         urlEditPersonal     : '/cake4/rd_cake/permanent-users/edit-personal-info.json',
@@ -57,6 +59,27 @@ Ext.define('Rd.controller.cPermanentUsers', {
     },
 
     // ---------------------------------------------------------------- API
+
+    /** The VLANs of a realm as Classic's cmbRealmVlans has them: [{ id, vlan }], first { id: 0, vlan: 'Default VLAN' }. */
+    realmVlans: function (realmId) {
+        var none = [{ id: 0, vlan: 'Default VLAN' }];
+        if (!realmId) { return Ext.Promise.resolve(none); }
+        return Rd.util.Session.request(this.getUrlRealmVlans(), { realm_id: realmId }).then(function (r) {
+            return (r.items || []).map(function (v) { return { id: v.id, vlan: String(v.vlan) + (v.name ? ' · ' + v.name : '') }; });
+        }, function () { return none; });
+    },
+
+    /** Active devices limit choices (Classic's cmbSessionLimit): [{ id, name }], 0 is No Limit. Asked once. */
+    sessionLimits: function () {
+        var me = this;
+        if (!me.limits) {
+            me.limits = Rd.util.Session.request(me.getUrlSessionLimits()).then(function (r) { return r.items || []; }, function () {
+                me.limits = null;
+                return [{ id: 0, name: 'No Limit' }];
+            });
+        }
+        return me.limits;
+    },
 
     viewBasic: function (id) {
         return Rd.util.Session.request(this.getUrlViewBasic(), { user_id: id }).then(function (r) { return r.data || {}; });

@@ -36,7 +36,10 @@ Ext.define('Rd.view.aps.vcApCommands', {
         // Fresh: the flag may have changed since the screen opened
         me.cAps().summary(id).then(function (a) {
             if (me.destroyed) { return; }
-            Rd.view.aps.pnlApCommands.confirmRestart([{ id: id, name: me.o.nodes[0].name, reboot_flag: a && a.reboot_flag }]);
+            Rd.view.aps.pnlApCommands.confirmRestart([{ id: id, name: me.o.nodes[0].name, reboot_flag: a && a.reboot_flag }], function () {
+                var page = me.getView().up('pnlAp');       // The head shows the pending restart
+                if (page && page.getController().loadSummary) { page.getController().loadSummary(); }
+            });
         });
     }
 });

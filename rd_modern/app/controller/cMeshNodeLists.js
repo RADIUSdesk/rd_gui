@@ -25,6 +25,6 @@ Ext.define('Rd.controller.cMeshNodeLists', {
     },
 
     loadMenu: function () {
-        return Ext.Promise.resolve(this.makeRights(['reload', 'view', 'mesh', 'delete'], false));
+        return Ext.Promise.resolve(this.makeRights(['reload', 'view', 'mesh', 'restart', 'delete'], false));
     }
 });

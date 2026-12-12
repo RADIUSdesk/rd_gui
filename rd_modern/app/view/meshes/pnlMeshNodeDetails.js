@@ -1,6 +1,7 @@
 /**
  * Monitor › Nodes of one mesh (Classic's gridMeshViewNodeDetails): a card per node with what
- * matters first (online or not, gateway, uptime, the last 24 hours, memory and load), then its
+ * matters first (online or not, gateway, uptime, the last 24 hours, memory and load), then how it
+ * reaches the internet (a Wi-Fi client or LTE uplink's signal opens its detail), its
  * addresses, firmware, radio and last command. Select nodes to restart them or run a command
  * on them; a node's menu also opens its command history (Rd.view.meshes.pnlMeshNodeCmd).
  */

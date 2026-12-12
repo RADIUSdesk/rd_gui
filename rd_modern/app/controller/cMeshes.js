@@ -583,6 +583,26 @@ Ext.define('Rd.controller.cMeshes', {
         });
     },
 
+    /**
+     * Ask, then send Restart to the nodes (nodes: [{ id, name, reboot_flag, mesh_id }]); done()
+     * after. As in Classic it is a toggle: a node that waits for its restart has it called off.
+     */
+    confirmRestart: function (nodes, done) {
+        var me = this, U = Rd.util.Ui, p;
+        if (!nodes.length) { return; }
+        p = Rd.view.meshes.MeshMonitor.restartPlan(nodes, ['node', 'nodes'], ['It goes offline for a minute or two, and so do its clients.', 'They go offline for a minute or two, and so do their clients.']);
+        U.confirm(p.title, p.html, function (b) {
+            if (b !== 'yes') { return; }
+            me.restartNodes(nodes[0].mesh_id, nodes.map(function (n) { return n.id; })).then(function () {
+                U.toast(p.toast);
+                if (done) { done(); }
+            }, function (err) {
+                U.toast(U.errorText(err, 'Could not send the restart'));
+                if (done) { done(); }
+            });
+        });
+    },
+
     /** Restart nodes: sent to them straight away (MQTT) or with their next heartbeat. */
     restartNodes: function (meshId, ids) {
         return Rd.util.Session.request(this.getUrlRestart(), null, 'POST', { mesh_id: meshId, nodes: ids.map(function (id) { return { id: id }; }) });

@@ -2,7 +2,8 @@
  * Monitor › Overview of one access point: Classic's "Access point" card of its View tab
  * (aps/get-info: online or not, public and LAN address, its SSIDs with users and data of the
  * past hour, the newest client) with what the APs list knows of it (profile, admin state, MAC,
- * config fetched, the last 24 hours).
+ * config fetched, the last 24 hours) and how it gets online: for a Wi-Fi client or LTE uplink,
+ * the latest signal and link detail.
  */
 Ext.define('Rd.view.aps.pnlApOverview', {
     extend      : 'Ext.Container',

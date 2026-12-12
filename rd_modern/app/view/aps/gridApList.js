@@ -1,12 +1,14 @@
 /**
  * Every access point: Classic gridApLists' columns. Name (with the model photo), Profile,
  * Admin state, Last seen, Last 24 hours (Classic's sparkline and Avail pie as one strip and a
- * percentage), SSIDs and Public IP shown; MAC, Description, LAN IP, Config fetched, Alerts,
- * Schedules and On overview hidden. Classic's Actions menu is the selection bar here.
+ * percentage), SSIDs, Internet (how it gets online; a Wi-Fi client or LTE uplink with its
+ * signal) and Public IP shown; MAC, Description, LAN IP, Config fetched, Alerts, Schedules and
+ * On overview hidden. Classic's Actions menu is the selection bar here.
  */
 Ext.define('Rd.view.aps.gridApList', {
     extend      : 'Rd.view.common.gridList',
     xtype       : 'gridApList',
+    requires    : ['Rd.view.meshes.Uplink'],
 
     emptyText   : '<div class="rd-placeholder"><h2>No access points match</h2><p>Try a different search. Access points are added to an AP profile, or from Unknown nodes.</p></div>',
 
@@ -28,7 +30,7 @@ Ext.define('Rd.view.aps.gridApList', {
         renderer    : function (v, r) {
             var U = Rd.util.Ui;
             return '<div class="rd-ucell"><div class="rd-nodepic"><img src="' + Rd.view.meshes.pnlMeshNodes.photo(r.get('hw_photo')) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div><div>' +
-                '<div class="n">' + U.esc(v) + '</div><div class="e">' + U.esc(r.get('hw_human') || r.get('hardware') || '') + '</div></div></div>';
+                '<div class="n">' + Rd.view.meshes.MeshMonitor.flagsHtml(r.getData(), { ap: true }) + U.esc(v) + '</div><div class="e">' + U.esc(r.get('hw_human') || r.get('hardware') || '') + '</div></div></div>';
         }
     }, {
         text        : 'Profile',
@@ -63,6 +65,13 @@ Ext.define('Rd.view.aps.gridApList', {
         sortable    : false,
         cell        : { encodeHtml: false },
         renderer    : function (v, r) { return Rd.view.meshes.gridMeshNodeList.dayHtml(v, r.get('uptimhistpct'), r.get('last_contact')); }
+    }, {
+        text        : 'Internet',
+        dataIndex   : 'wbw_signal',
+        width       : 170,
+        sortable    : false,
+        cell        : { encodeHtml: false },
+        renderer    : function (v, r) { return Rd.view.meshes.Uplink.badgeHtml(r.getData(), { compact: true, ap: true }); }
     }, {
         text        : 'SSIDs',
         dataIndex   : 'ssids',

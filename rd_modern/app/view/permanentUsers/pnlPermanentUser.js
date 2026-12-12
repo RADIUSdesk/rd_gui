@@ -117,7 +117,8 @@ Ext.define('Rd.view.permanentUsers.pnlPermanentUser', {
                         displayField    : 'name',
                         valueField      : 'id',
                         autoSelect      : false,
-                        store           : { model: 'Rd.model.mRealm' }
+                        store           : { model: 'Rd.model.mRealm' },
+                        listeners       : { change: 'onRealmChange' }
                     }, {
                         xtype           : 'selectfield',
                         name            : 'profile_id',
@@ -201,7 +202,30 @@ Ext.define('Rd.view.permanentUsers.pnlPermanentUser', {
                         { xtype: 'textfield', name: 'static_ip',   label: 'Static IP' },
                         { xtype: 'textfield', name: 'mac_address', label: 'MAC address' },
                         { xtype: 'textfield', name: 'site',        label: 'Site' },
-                        { xtype: 'textfield', name: 'ppsk',        label: 'PPSK' }
+                        { xtype: 'textfield', name: 'ppsk',        label: 'PPSK' },
+                        {
+                            xtype       : 'selectfield',
+                            name        : 'realm_vlan_id',
+                            reference   : 'vlan',
+                            label       : 'VLAN',
+                            cls         : 'rd-field',
+                            displayField: 'vlan',
+                            valueField  : 'id',
+                            autoSelect  : false,
+                            store       : { fields: ['id', 'vlan'], data: [{ id: 0, vlan: 'Default VLAN' }] },
+                            value       : 0
+                        }, {
+                            xtype       : 'selectfield',
+                            name        : 'session_limit',
+                            reference   : 'sessionLimit',
+                            label       : 'Active devices limit',
+                            cls         : 'rd-field',
+                            displayField: 'name',
+                            valueField  : 'id',
+                            autoSelect  : false,
+                            store       : { fields: ['id', 'name'], data: [{ id: 0, name: 'No Limit' }] },
+                            value       : 0
+                        }
                     ]
                 }, {
                     xtype: 'component', cls: 'rd-section-t', html: 'Extra field'

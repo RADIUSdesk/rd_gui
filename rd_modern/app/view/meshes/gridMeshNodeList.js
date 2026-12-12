@@ -6,6 +6,7 @@
 Ext.define('Rd.view.meshes.gridMeshNodeList', {
     extend      : 'Rd.view.common.gridList',
     xtype       : 'gridMeshNodeList',
+    requires    : ['Rd.view.meshes.Uplink'],
 
     emptyText   : '<div class="rd-placeholder"><h2>No nodes match</h2><p>Try a different search. Nodes are added on a mesh\'s Nodes screen, or from Unknown nodes.</p></div>',
 
@@ -20,7 +21,7 @@ Ext.define('Rd.view.meshes.gridMeshNodeList', {
         renderer    : function (v, r) {
             var U = Rd.util.Ui;
             return '<div class="rd-ucell"><div class="rd-nodepic"><img src="' + Rd.view.meshes.pnlMeshNodes.photo(r.get('hw_photo')) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div><div>' +
-                '<div class="n">' + U.esc(v) + (r.get('gateway') === 'yes' ? ' <span class="rd-tag info">Gateway</span>' : '') + '</div><div class="e">' + U.esc(r.get('hw_human') || r.get('hardware') || '') + '</div></div></div>';
+                '<div class="n">' + Rd.view.meshes.MeshMonitor.flagsHtml(r.getData()) + U.esc(v) + (r.get('gateway') === 'yes' ? ' <span class="rd-tag info">Gateway</span>' : '') + '</div><div class="e">' + U.esc(r.get('hw_human') || r.get('hardware') || '') + '</div></div></div>';
         }
     }, {
         text        : 'Mesh',
@@ -48,6 +49,13 @@ Ext.define('Rd.view.meshes.gridMeshNodeList', {
         sortable    : false,
         cell        : { encodeHtml: false },
         renderer    : function (v, r) { return Rd.view.meshes.gridMeshNodeList.dayHtml(v, r.get('uptimhistpct'), r.get('last_contact')); }
+    }, {
+        text        : 'Internet',
+        dataIndex   : 'wbw_signal',
+        width       : 170,
+        sortable    : false,
+        cell        : { encodeHtml: false },
+        renderer    : function (v, r) { return Rd.view.meshes.Uplink.badgeHtml(r.getData(), { compact: true }); }
     }, {
         text        : 'IP',
         dataIndex   : 'ip',

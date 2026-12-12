@@ -1,8 +1,9 @@
 /**
  * Every node of every mesh. A row tap opens the node in the same drawer as its mesh's Nodes
  * screen; Open mesh goes to its mesh. Classic's Add (pick a mesh first) is the mesh's own
- * Nodes screen or Unknown nodes here; restart and config buttons stay on the mesh's monitor
- * screens.
+ * Nodes screen or Unknown nodes here. Restart (Classic's power button) works on the selected
+ * nodes of any mesh, and cancels the restart of a node that still waits for it; commands stay
+ * on the mesh's monitor screens.
  */
 Ext.define('Rd.view.meshes.vcMeshNodeList', {
     extend  : 'Rd.view.common.vcList',
@@ -25,6 +26,7 @@ Ext.define('Rd.view.meshes.vcMeshNodeList', {
         unknown     : { place: 'head', text: 'Unknown nodes', icon: 'fa-question-circle', fn: 'onUnknown' },
         view        : { place: 'bulk', text: 'Open',      icon: 'fa-search',  fn: 'onOpenSel', single: true },
         mesh        : { place: 'bulk', text: 'Open mesh', icon: 'fa-sitemap', fn: 'onMeshSel', single: true },
+        restart     : { place: 'bulk', text: 'Restart',   icon: 'fa-power-off', fn: 'onRestartSel' },
         'delete'    : { place: 'bulk', text: 'Delete',    icon: 'fa-trash',   fn: 'onBulkDelete', cls: 'danger' }
     },
 
@@ -75,6 +77,18 @@ Ext.define('Rd.view.meshes.vcMeshNodeList', {
     onMeshSel: function () {
         var r = this.one();
         if (r) { this.redirectTo(Rd.getApplication().getController('cMeshes').meshHash(r.get('mesh_id'), 'nodes')); }
+    },
+
+    /** Send Restart to the selected nodes; as in Classic, a pending restart is cancelled instead. */
+    onRestartSel: function () {
+        var me = this, sel = me.selected();
+        if (!sel.length) { return; }
+        Rd.getApplication().getController('cMeshes').confirmRestart(sel.map(function (r) {
+            return { id: r.getId(), name: r.get('name'), reboot_flag: r.get('reboot_flag'), mesh_id: r.get('mesh_id') };
+        }), function () {
+            me.onClearSelection();
+            me.store.load();
+        });
     },
 
     onBulkDelete: function () {

@@ -8,7 +8,6 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUser', {
 
     BASIC_TEXT: ['static_ip', 'mac_address', 'extra_name', 'extra_value', 'site', 'ppsk'],
     PERSONAL  : ['name', 'surname', 'phone', 'email', 'address'],
-    KEEP_BASIC: ['realm_vlan_id', 'session_limit'],     // Fields the Classic form has that this one does not show yet
 
     init: function () {
         var me = this;
@@ -76,13 +75,15 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUser', {
         me.lookup('dataCap').setHidden(true);
         me.lookup('timeCap').setHidden(true);
         me.lookup('newPassword').setValue('');
+        me.lookup('sessionLimit').setValue(0);      // No Limit, as Classic starts
         me.renderHead();
         me.renderStatus();
 
         view.show();
         view.setMasked({ xtype: 'loadmask', message: 'Loading…' });
 
-        jobs = [me.pu().loadLookups()];
+        me.wantVlan = 0;
+        jobs = [me.pu().loadLookups(), me.pu().sessionLimits()];
         if (!isNew) {
             jobs.push(me.pu().viewBasic(id), me.pu().viewPersonal(id));
         }
@@ -90,7 +91,9 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUser', {
         (function (token) {
             Ext.Promise.all(jobs).then(function (res) {
                 if (me.loadToken !== token || view.destroyed) { return; }
-                me.populate(res[0], res[1] || {}, res[2] || {});
+                me.lookup('sessionLimit').getStore().setData(res[1]);
+                me.lookup('sessionLimit').setValue(0);     // populate sets the user's own
+                me.populate(res[0], res[2] || {}, res[3] || {});
             }, function (err) {
                 if (me.loadToken !== token || view.destroyed) { return; }
                 view.setMasked(false);
@@ -115,6 +118,8 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUser', {
             Ext.Array.each(me.PERSONAL, function (k) {
                 if (personal[k] !== undefined && personal[k] !== null) { values[k] = personal[k]; }
             });
+            me.wantVlan = parseInt(basic.realm_vlan_id, 10) || 0;      // Set once the realm's VLANs are in (onRealmChange)
+            values.session_limit = parseInt(basic.session_limit, 10) || 0;
             form.setValues(values);
             always = basic.always_active === undefined ? true : !!basic.always_active && basic.always_active !== '0';
             me.lookup('alwaysActive').setValue(always);
@@ -241,6 +246,20 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUser', {
         this.lookup('timeCap').setHidden(!(p && p.get('time_cap_in_profile')));
     },
 
+    /** The VLAN list is the realm's (Classic's cmbRealmVlans): load it for the realm picked. */
+    onRealmChange: function (f, realmId) {
+        var me = this, vlan = me.lookup('vlan'), keep = me.loading ? me.wantVlan : (vlan.getValue() || 0), token = {};
+        me.vlanToken = token;
+        me.pu().realmVlans(realmId).then(function (list) {
+            var wasLoading = me.loading;
+            if (me.vlanToken !== token || vlan.destroyed) { return; }
+            vlan.getStore().setData(list);
+            me.loading = true;      // Not a change of the user's
+            vlan.setValue(Ext.Array.findBy(list, function (v) { return v.id === keep; }) ? keep : 0);
+            me.loading = wasLoading;
+        });
+    },
+
     onAlwaysActive: function (f, v) {
         this.lookup('dates').setHidden(!!v);
     },
@@ -264,9 +283,8 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUser', {
         Ext.Array.each(me.BASIC_TEXT, function (k) {
             p[k] = form.down('field[name=' + k + ']').getValue() || '';
         });
-        Ext.Array.each(me.KEEP_BASIC, function (k) {
-            if (me.basic[k] !== undefined && me.basic[k] !== null) { p[k] = me.basic[k]; }
-        });
+        p.realm_vlan_id = me.lookup('vlan').getValue() || 0;          // 0 is the Default VLAN, as Classic sends it
+        p.session_limit = me.lookup('sessionLimit').getValue() || 0;  // 0 is No Limit
         return p;
     },
 
@@ -323,8 +341,7 @@ Ext.define('Rd.view.permanentUsers.vcPermanentUser', {
             label = me.lookup('username').getValue();
             job = S.add(Ext.apply({
                 username     : me.lookup('username').getValue(),
-                password     : me.lookup('password').getValue(),
-                realm_vlan_id: 0
+                password     : me.lookup('password').getValue()
             // The backend stores active=0 when the flag is missing, so new users are always sent enabled;
             // access is controlled with the admin state only.
             }, Ext.apply(basic, personal, { active: 'active' })));
