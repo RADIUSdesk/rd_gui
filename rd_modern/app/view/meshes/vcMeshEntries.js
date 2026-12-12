@@ -15,10 +15,21 @@ Ext.define('Rd.view.meshes.vcMeshEntries', {
         return Rd.getApplication().getController('cMeshes');
     },
 
+    /** What subclasses for other pages (an AP profile's SSIDs) change. */
+    recordId: function () { return this.getView().getMeshId(); },
+    drawer: function () { return Rd.view.meshes.pnlMeshEntry; },
+    TXT: {
+        title   : 'Entry points',
+        none    : 'No entry points yet',
+        empty   : 'Entry points are the SSIDs the nodes of this mesh broadcast. Add one, then connect it to an exit point to give its clients a way out.',
+        some    : ['Some nodes', 'Only on the nodes picked in their node settings'],
+        deleted : 'Nodes stop broadcasting it from the next time they fetch their configuration.'
+    },
+
     reload: function () {
         var me = this, U = Rd.util.Ui, btn = me.lookup('reloadBtn');
         btn.setIconCls('x-fa fa-sync-alt fa-spin');
-        me.api().entries(me.getView().getMeshId()).then(function (items) {
+        me.api().entries(me.recordId()).then(function (items) {
             if (me.destroyed) { return; }
             btn.setIconCls('x-fa fa-sync-alt');
             me.items = items;
@@ -32,17 +43,17 @@ Ext.define('Rd.view.meshes.vcMeshEntries', {
 
     render: function () {
         var me = this, U = Rd.util.Ui, P = Rd.view.meshes.pnlMeshEntries, items = me.items || [];
-        me.lookup('title').setHtml('<b>Entry points</b> <span class="rd-muted">' + items.length + '</span>');
+        me.lookup('title').setHtml('<b>' + me.TXT.title + '</b> <span class="rd-muted">' + items.length + '</span>');
         if (!items.length) {
-            me.lookup('list').setHtml('<div class="rd-placeholder"><i class="x-fa fa-wifi"></i><h2>No entry points yet</h2>' +
-                '<p>Entry points are the SSIDs the nodes of this mesh broadcast. Add one, then connect it to an exit point to give its clients a way out.</p></div>');
+            me.lookup('list').setHtml('<div class="rd-placeholder"><i class="x-fa fa-wifi"></i><h2>' + me.TXT.none + '</h2>' +
+                '<p>' + me.TXT.empty + '</p></div>');
             return;
         }
         me.lookup('list').setHtml('<div class="rd-entrylist">' + items.map(function (e) {
             var tags = [], open = e.encryption === 'none';
             if (e.hidden) { tags.push('<span class="rd-tag">Hidden</span>'); }
             if (e.isolate) { tags.push('<span class="rd-tag">Client isolation</span>'); }
-            if (!e.apply_to_all) { tags.push('<span class="rd-tag" title="Only on the nodes picked in their node settings">Some nodes</span>'); }
+            if (!e.apply_to_all) { tags.push('<span class="rd-tag" title="' + me.TXT.some[1] + '">' + me.TXT.some[0] + '</span>'); }
             if (e.ieee802r) { tags.push('<span class="rd-tag">802.11r</span>'); }
             if (e.hotspot2_enable) { tags.push('<span class="rd-tag">Hotspot 2.0</span>'); }
             if (e.chk_schedule) { tags.push('<span class="rd-tag"><i class="x-fa fa-clock"></i> Schedule</span>'); }
@@ -74,18 +85,18 @@ Ext.define('Rd.view.meshes.vcMeshEntries', {
 
     onAdd: function () {
         var me = this;
-        Rd.view.meshes.pnlMeshEntry.open(me.getView().getMeshId(), null, function () { me.reload(); });
+        me.drawer().open(me.recordId(), null, function () { me.reload(); });
     },
 
     onEdit: function (id) {
         var me = this;
-        Rd.view.meshes.pnlMeshEntry.open(me.getView().getMeshId(), id, function () { me.reload(); });
+        me.drawer().open(me.recordId(), id, function () { me.reload(); });
     },
 
     onDelete: function (id) {
         var me = this, U = Rd.util.Ui, e = me.find(id);
         if (!e) { return; }
-        U.confirm('Delete entry point', 'Delete SSID <b>' + U.esc(e.name) + '</b>? Nodes stop broadcasting it from the next time they fetch their configuration.', function (btn) {
+        U.confirm('Delete entry point', 'Delete SSID <b>' + U.esc(e.name) + '</b>? ' + me.TXT.deleted, function (btn) {
             if (btn !== 'yes') { return; }
             me.api().deleteEntries([id]).then(function () {
                 U.toast('Deleted ' + e.name);

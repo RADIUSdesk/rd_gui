@@ -15,8 +15,13 @@ Ext.define('Rd.view.meshes.vcMeshExits', {
         return Rd.getApplication().getController('cMeshes');
     },
 
+    /** What subclasses for other pages (an AP profile's exit points) change. */
+    recordId: function () { return this.getView().getMeshId(); },
+    drawer: function () { return Rd.view.meshes.pnlMeshExit; },
+    EMPTY: 'An exit point is how the clients of the entry points get out: through the gateway node\'s LAN, NAT, a captive portal, a VLAN, OpenVPN or PPPoE.',
+
     reload: function () {
-        var me = this, U = Rd.util.Ui, btn = me.lookup('reloadBtn'), meshId = me.getView().getMeshId();
+        var me = this, U = Rd.util.Ui, btn = me.lookup('reloadBtn'), meshId = me.recordId();
         btn.setIconCls('x-fa fa-sync-alt fa-spin');
         Ext.Promise.all([me.api().exits(meshId), me.api().entries(meshId)]).then(function (r) {
             if (me.destroyed) { return; }
@@ -37,7 +42,7 @@ Ext.define('Rd.view.meshes.vcMeshExits', {
         me.lookup('title').setHtml('<b>Exit points</b> <span class="rd-muted">' + items.length + '</span>');
         if (!items.length) {
             me.lookup('list').setHtml('<div class="rd-placeholder"><i class="x-fa fa-sign-out-alt"></i><h2>No exit points yet</h2>' +
-                '<p>An exit point is how the clients of the entry points get out: through the gateway node\'s LAN, NAT, a captive portal, a VLAN, OpenVPN or PPPoE.' +
+                '<p>' + me.EMPTY +
                 (me.entryCount ? ' Until there is one, the clients of ' + U.esc(me.entryNames.join(', ')) + ' get no way out.' : ' Add an entry point first.') + '</p></div>');
             return;
         }
@@ -84,12 +89,12 @@ Ext.define('Rd.view.meshes.vcMeshExits', {
             Rd.util.Ui.toast('Add an entry point first: an exit point needs an entry point to serve');
             return;
         }
-        Rd.view.meshes.pnlMeshExit.open(me.getView().getMeshId(), null, function () { me.reload(); });
+        me.drawer().open(me.recordId(), null, function () { me.reload(); });
     },
 
     onEdit: function (id) {
         var me = this;
-        Rd.view.meshes.pnlMeshExit.open(me.getView().getMeshId(), id, function () { me.reload(); });
+        me.drawer().open(me.recordId(), id, function () { me.reload(); });
     },
 
     onDelete: function (id) {

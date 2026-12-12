@@ -45,6 +45,11 @@ Ext.define('Rd.view.meshes.vcMeshExit', {
         return Rd.getApplication().getController('cMeshes');
     },
 
+    /** What subclasses for other pages (an AP profile's exit points) change. */
+    ID_PARAM: 'mesh_id',
+    UPSTREAM: 'mesh_exit_upstream_id',
+    OF_TEXT : 'Exit point of this mesh',
+
     field: function (name) {
         return this.lookup('form').down('field[name=' + name + ']');
     },
@@ -99,10 +104,11 @@ Ext.define('Rd.view.meshes.vcMeshExit', {
     },
 
     renderHead: function (title, sub) {
-        var U = Rd.util.Ui, t = this.type ? Rd.view.meshes.pnlMeshExits.type(this.type) : null;
+        var me = this, U = Rd.util.Ui, t = this.type ? Rd.view.meshes.pnlMeshExits.type(this.type) : null;
         this.lookup('head').setHtml('<div class="row"><div class="rd-avatar lg"><i class="x-fa ' + (t ? t[2] : 'fa-sign-out-alt') + '"></i></div><div class="who"><h3>' + U.esc(title) + '</h3>' +
             (sub ? '<div class="s">' + U.esc(sub) + '</div>' : '') + '</div>' +
-            '<button class="rd-iconbtn-raw close" aria-label="Close" onclick="Rd.view.meshes.pnlMeshExit.hideIfOpen()"><i class="x-fa fa-times"></i></button></div>');
+            '<button class="rd-iconbtn-raw close" data-act="close" aria-label="Close"><i class="x-fa fa-times"></i></button></div>');
+        me.lookup('head').el.down('[data-act=close]').on('click', function () { me.close(); });
     },
 
     setLists: function (l, upstreams) {
@@ -112,7 +118,7 @@ Ext.define('Rd.view.meshes.vcMeshExit', {
         me.field('openvpn_server_id').setOptions(opts(l.openvpn));
         me.field('accel_profile_id').setOptions(opts(l.accel));
         me.field('dynamic_detail_id').setOptions(opts(l.pages));
-        me.field('mesh_exit_upstream_id').setOptions(opts(upstreams));
+        me.field(me.UPSTREAM).setOptions(opts(upstreams));
         me.lookup('vpnHint').setHtml(l.openvpn.length ? '' : '<i class="x-fa fa-info-circle"></i> There is no OpenVPN server yet: add one under Other › OpenVPN servers.');
         me.lookup('pppoeHint').setHtml(l.accel.length ? '' : '<i class="x-fa fa-info-circle"></i> There is no PPPoE server profile yet: add one under Other › Accel-ppp.');
     },
@@ -130,7 +136,7 @@ Ext.define('Rd.view.meshes.vcMeshExit', {
             if (f.isXType('togglefield')) {
                 f.setValue(v === true || v === 1 || v === '1');
             } else if (f.isXType('selectfield')) {
-                f.setValue(v === undefined || v === null || v === 0 && n !== 'mesh_exit_upstream_id' ? null : v);
+                f.setValue(v === undefined || v === null || v === 0 && n !== me.UPSTREAM ? null : v);
             } else if (v !== undefined) {
                 f.setValue(v === null ? null : v);
             }
@@ -231,7 +237,7 @@ Ext.define('Rd.view.meshes.vcMeshExit', {
         me.box('cpDnsBox', cp && on('dns_manual'));
         me.box('proxyBox', cp && on('proxy_enable'));
         me.renderHead(me.exitId ? me.title() : 'New exit point', !t ? 'Pick how the clients get out' :
-            me.exitId && !(me.loaded || {}).name ? 'Exit point of this mesh' : Rd.view.meshes.pnlMeshExits.type(t)[1]);
+            me.exitId && !(me.loaded || {}).name ? me.OF_TEXT : Rd.view.meshes.pnlMeshExits.type(t)[1]);
     },
 
     title: function () {
@@ -284,7 +290,8 @@ Ext.define('Rd.view.meshes.vcMeshExit', {
     },
 
     values: function () {
-        var me = this, out = { mesh_id: me.meshId, type: me.type };
+        var me = this, out = { type: me.type };
+        out[me.ID_PARAM] = me.meshId;
         me.lookup('form').getFields(false).forEach(function (f) {
             var n = f.getName && f.getName(), v;
             if (!n || f.getDisabled() || f.up('[hidden=true]')) { return; }
