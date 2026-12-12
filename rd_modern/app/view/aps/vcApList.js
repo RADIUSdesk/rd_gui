@@ -29,9 +29,9 @@ Ext.define('Rd.view.aps.vcApList', {
         view        : { place: 'bulk', text: 'Open',         icon: 'fa-search',  fn: 'onOpenSel', single: true },
         profile     : { place: 'bulk', text: 'Open profile', icon: 'fa-wifi',    fn: 'onProfileSel', single: true },
         edit        : { place: 'bulk', text: 'Edit',         icon: 'fa-pen',     todo: true },
-        execute     : { place: 'bulk', text: 'Run command',  icon: 'fa-terminal', todo: true },
+        execute     : { place: 'bulk', text: 'Run command',  icon: 'fa-terminal', fn: 'onRunSel' },
         config      : { place: 'bulk', text: 'Config call',  icon: 'fa-cog',     todo: true },
-        restart     : { place: 'bulk', text: 'Restart',      icon: 'fa-power-off', todo: true },
+        restart     : { place: 'bulk', text: 'Restart',      icon: 'fa-power-off', fn: 'onRestartSel' },
         activate    : { place: 'bulk', text: 'Activate',     icon: 'fa-play',    fn: 'onActivateSel' },
         suspend     : { place: 'bulk', text: 'Suspend',      icon: 'fa-pause',   fn: 'onSuspendSel' },
         deactivate  : { place: 'bulk', text: 'Deactivate',   icon: 'fa-stop',    fn: 'onDeactivateSel' },
@@ -90,6 +90,21 @@ Ext.define('Rd.view.aps.vcApList', {
     onProfileSel: function () {
         var r = this.one();
         if (r) { this.redirectTo(Rd.getApplication().getController('cApProfiles').pageHash(r.get('ap_profile_id'))); }
+    },
+
+    onRunSel: function () {
+        var sel = this.selected(), api = Rd.getApplication().getController('cAps');
+        if (!sel.length) { return; }
+        Rd.view.meshes.pnlMeshNodeCmd.open({ nodes: sel.map(function (r) { return { id: r.getId(), name: r.get('name') }; }), api: api, words: api.CMD_WORDS });
+    },
+
+    onRestartSel: function () {
+        var me = this, sel = me.selected();
+        if (!sel.length) { return; }
+        Rd.view.aps.pnlApCommands.confirmRestart(sel.map(function (r) { return { id: r.getId(), name: r.get('name'), reboot_flag: r.get('reboot_flag') }; }), function () {
+            me.onClearSelection();
+            me.store.load();
+        });
     },
 
     onActivateSel: function () { this.adminSel('active'); },

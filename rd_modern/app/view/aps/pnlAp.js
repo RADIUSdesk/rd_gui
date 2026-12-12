@@ -12,7 +12,14 @@ Ext.define('Rd.view.aps.pnlAp', {
         'Rd.view.common.pnlSidePage',
         'Rd.view.aps.vcAp',
         'Rd.view.aps.gridApList',
-        'Rd.view.aps.pnlApOverview'
+        'Rd.view.aps.pnlApOverview',
+        'Rd.view.aps.pnlApClients',
+        'Rd.view.aps.pnlApCommands',
+        'Rd.view.aps.pnlApInternet',
+        'Rd.view.aps.pnlApBandwidth',
+        'Rd.view.aps.pnlApSqm',
+        'Rd.view.aps.pnlApWan',
+        'Rd.view.aps.pnlApVpn'
     ],
 
     controller  : 'vcAp'

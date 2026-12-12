@@ -18,6 +18,7 @@ Ext.define('Rd.model.mAp', {
         { name: 'enable_overviews', type: 'bool' },
         { name: 'enable_schedules', type: 'bool' },
         { name: 'override_flag', type: 'bool' },
+        { name: 'reboot_flag', type: 'bool' },
         'dayuptimehist', 'uptimhistpct', 'created', 'modified',
         { name: 'update', type: 'bool' },
         { name: 'delete', type: 'bool' }

@@ -1210,3 +1210,30 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-rowpick { flex:none; font-size:16px; color:var(--fg-3); }
 .rd-rowpick .fa-check-square { color:var(--accent); }
 .rd-entry-row.picked { background:var(--surface-2); }
+.rd-apcmd-body { padding:16px; max-width:760px; }
+
+/* APdesk Monitor: SQM / WAN / VPN cards, details, bandwidth filters, speed tests */
+.rd-apstat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.rd-apstat-card { border:1px solid var(--line); border-radius:var(--r-md); background:var(--surface); padding:12px 14px; cursor:pointer; outline:none; display:flex; flex-direction:column; gap:3px; min-width:0; }
+.rd-apstat-card:hover, .rd-apstat-card:focus-visible { background:var(--surface-2); }
+.rd-apstat-card.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+.rd-apstat-card .h { display:flex; align-items:center; gap:8px; color:var(--fg); min-width:0; }
+.rd-apstat-card .h b { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rd-apstat-card .h i { color:var(--fg-3); }
+.rd-apstat-card .s { font-size:12.5px; color:var(--fg-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rd-apstat-card .n { font-size:16px; font-weight:600; color:var(--fg); margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.rd-facts { display:flex; flex-direction:column; }
+.rd-facts .f { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-top:1px solid var(--line); font-size:13px; }
+.rd-facts .f:first-child { border-top:0; }
+.rd-facts .k { color:var(--fg-2); flex:none; }
+.rd-facts .v { color:var(--fg); text-align:right; min-width:0; overflow-wrap:anywhere; }
+.rd-bw-filters .x-innerhtml { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; }
+.rd-chipf { border:1px solid var(--accent); background:var(--accent-soft); color:var(--accent-ink); border-radius:999px; padding:3px 10px; font:inherit; font-size:12.5px; cursor:pointer; }
+.rd-chipf i { margin-left:4px; font-size:11px; }
+.rd-linkbtn { border:0; background:none; color:var(--accent); font:inherit; font-size:12.5px; cursor:pointer; padding:0; }
+.rd-linkbtn:hover { text-decoration:underline; }
+.rd-speed-form > .x-body-el { padding:12px 14px; }
+.rd-speed-row { display:grid; grid-template-columns:minmax(0,1fr) 110px 110px 64px 28px; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); font-size:13px; color:var(--fg); }
+.rd-speed-row .w .rd-muted { font-size:12px; }
+.rd-speed-row .d { white-space:nowrap; font-variant-numeric:tabular-nums; }
+@media (max-width: 700px) { .rd-speed-row { grid-template-columns:minmax(0,1fr) 90px 90px 28px; } .rd-speed-row .d.rd-muted { display:none; } }

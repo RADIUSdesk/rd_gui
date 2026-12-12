@@ -8,7 +8,9 @@ Ext.define('Rd.view.aps.pnlApList', {
         'Rd.view.aps.gridApList',
         'Rd.view.meshes.gridMeshes',
         'Rd.view.meshes.gridMeshNodeList',
-        'Rd.view.meshes.pnlMeshNodes'
+        'Rd.view.meshes.pnlMeshNodes',
+        'Rd.view.meshes.pnlMeshNodeCmd',
+        'Rd.view.aps.pnlApCommands'
     ],
 
     controller          : 'vcApList',

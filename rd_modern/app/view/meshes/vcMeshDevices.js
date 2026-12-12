@@ -214,12 +214,22 @@ Ext.define('Rd.view.meshes.vcMeshDevices', {
             '<div class="s">' + (d.alias ? '<span class="mono">' + U.esc(d.mac) + '</span>' : '') + (d.alias && vendor ? ' · ' : '') + U.esc(vendor) +
             (!d.alias && !vendor ? '<span class="rd-muted">Unknown vendor</span>' : '') + '</div>' +
             (tags ? '<div class="tags">' + tags + '</div>' : '') + '</div>' +
-            '<div class="where"><span class="rd-muted">' + (this.isNode() ? 'SSID' : 'Node') + '</span> ' + U.esc(this.isNode() ? d.l_entry : d.l_node) + '</div>' +
+            '<div class="where">' + this.whereHtml(d) + '</div>' +
             '<div class="data" title="To the device ↓, from the device ↑ in ' + M.spanText(this.span) + '"><span>↓ ' + U.bytes(d.tx_bytes) + '</span><span>↑ ' + U.bytes(d.rx_bytes) + '</span></div>' +
             (parseFloat(d.l_tx_bitrate) || parseFloat(d.l_rx_bitrate) ? '<div class="rate" title="Latest bit rate to ↓ and from ↑ the device"><span>↓ ' + M.rate(d.l_tx_bitrate) + '</span><span>↑ ' + M.rate(d.l_rx_bitrate) + '</span></div>' :
                 '<div class="rate rd-muted" title="The latest report has no bit rate">—</div>') +
             '<div class="seen">' + (d.state === 'up' ? '<span class="rd-pill ok"><span class="rd-dot"></span>Connected</span>' : '<span class="rd-muted">' + U.esc(d.l_modified_human || '') + '</span>') + '</div>' +
             '<i class="x-fa fa-chevron-right go"></i></div>';
+    },
+
+    /** The latest node (by SSID) or SSID (by node) the device was on. */
+    whereHtml: function (d) {
+        return '<span class="rd-muted">' + (this.isNode() ? 'SSID' : 'Node') + '</span> ' + Rd.util.Ui.esc(this.isNode() ? d.l_entry : d.l_node);
+    },
+
+    /** For the device drawer: its API (usage, macAction, firewallProfiles) and wording; mesh by default. */
+    drawerOpts: function () {
+        return {};
     },
 
     /** Block / limit / firewall as tags (and where they apply). */
@@ -237,14 +247,14 @@ Ext.define('Rd.view.meshes.vcMeshDevices', {
         id = parseInt(row.getAttribute('data-id'), 10);
         d = Ext.Array.findBy(me.rows || [], function (x) { return x.id === id; });
         if (d) {
-            Rd.view.meshes.pnlMeshDevice.open({
+            Rd.view.meshes.pnlMeshDevice.open(Ext.apply({
                 meshId  : me.meshId(),
                 by      : me.by,
                 span    : me.span,
                 device  : d,
                 flags   : me.flagTags(d),
                 changed : function () { me.load(); }
-            });
+            }, me.drawerOpts()));
         }
     }
 });

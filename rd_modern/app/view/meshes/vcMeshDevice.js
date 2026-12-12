@@ -25,10 +25,23 @@ Ext.define('Rd.view.meshes.vcMeshDevice', {
     },
 
     api: function () {
-        return Rd.getApplication().getController('cMeshes');
+        return (this.o && this.o.api) || Rd.getApplication().getController('cMeshes');
     },
 
-    /** o: { meshId, by, span, device (a row of the list), changed } */
+    /** Words for where the device is: a mesh (default) or an AP (o.words). */
+    WORDS: {
+        whole   : 'on the whole mesh',
+        here    : 'this mesh',
+        only    : 'Applies on the nodes of this mesh only.',
+        nodes   : 'The nodes get it with their next check-in.',
+        scope   : 'This mesh'
+    },
+
+    w: function (k) {
+        return ((this.o && this.o.words) || {})[k] || this.WORDS[k];
+    },
+
+    /** o: { meshId, by, span, device (a row of the list), changed, api, words } */
     start: function (o) {
         var me = this, token = {};
         me.o = o;
@@ -36,6 +49,7 @@ Ext.define('Rd.view.meshes.vcMeshDevice', {
         me.token = token;
         me.lookup('note').setHtml('');
         me.lookup('actSeg').setValue('alias');
+        me.lookup('scope').getItems().getAt(0).setText(me.w('scope'));
         me.lookup('scope').setValue(me.d.cloud_flag ? 'cloud_wide' : 'network_only');
         me.onActChange();
         me.fillActions();
@@ -80,7 +94,11 @@ Ext.define('Rd.view.meshes.vcMeshDevice', {
         facts.push(['Average signal', M.signalHtml(d.signal_avg, null, true)]);
         facts.push(['State', d.state === 'up' ? '<span class="rd-pill ok"><span class="rd-dot"></span>Connected</span>' : 'Last seen ' + U.esc(d.l_modified_human || '')]);
         facts.push([o.by === 'node' ? 'Node' : 'SSID', U.esc(d.name)]);
-        facts.push([o.by === 'node' ? 'Latest SSID' : 'Latest node', U.esc(o.by === 'node' ? d.l_entry : d.l_node) + (band ? ' <span class="rd-muted">· ' + band + '</span>' : '')]);
+        if (o.by === 'node' || d.l_node) {
+            facts.push([o.by === 'node' ? 'Latest SSID' : 'Latest node', U.esc(o.by === 'node' ? d.l_entry : d.l_node) + (band ? ' <span class="rd-muted">· ' + band + '</span>' : '')]);
+        } else if (band) {
+            facts.push(['Band', band]);
+        }
         // The list's latest row can come from the hourly summary (no rates); the report has the last sample
         if (d.l_tx_bitrate || d.l_rx_bitrate || (info && (info.tx_bitrate || info.rx_bitrate))) {
             facts.push(['Bit rate', '↓ ' + M.rate(d.l_tx_bitrate || (info && info.tx_bitrate)) + ' &nbsp; ↑ ' + M.rate(d.l_rx_bitrate || (info && info.rx_bitrate))]);
@@ -91,12 +109,12 @@ Ext.define('Rd.view.meshes.vcMeshDevice', {
             return '<div class="f"><div class="k">' + f[0] + '</div><div class="v">' + f[1] + '</div></div>';
         }).join('') + '</div>' + (me.flagTags() ? '<div class="rd-meshdev-flags">' + me.flagTags() + '</div>' : ''));
         if (me.report) {
-            me.lookup('chartHead').setHtml('<b>Its data over ' + M.spanText(o.span) + '</b> <span class="rd-muted">' + U.bytes(t.data_in) + ' in · ' + U.bytes(t.data_out) + ' out, on the whole mesh</span>');
+            me.lookup('chartHead').setHtml('<b>Its data over ' + M.spanText(o.span) + '</b> <span class="rd-muted">' + U.bytes(t.data_in) + ' in · ' + U.bytes(t.data_out) + ' out, ' + me.w('whole') + '</span>');
         }
     },
 
     flagTags: function () {
-        var d = this.d, U = Rd.util.Ui, t = [], where = d.cloud_flag ? ' (whole cloud)' : ' (this mesh)';
+        var d = this.d, U = Rd.util.Ui, t = [], where = d.cloud_flag ? ' (whole cloud)' : ' (' + this.w('here') + ')';
         if (d.block_flag) { t.push('<span class="rd-tag bad"><i class="x-fa fa-ban"></i> Blocked' + where + '</span>'); }
         if (d.limit_flag) { t.push('<span class="rd-tag warn"><i class="x-fa fa-tachometer-alt"></i> Limited ↑ ' + U.esc(d.bw_up) + ' ↓ ' + U.esc(d.bw_down) + where + '</span>'); }
         if (d.firewall_flag) { t.push('<span class="rd-tag"><i class="x-fa fa-fire"></i> Firewall ' + U.esc(d.fw_profile) + where + '</span>'); }
@@ -116,7 +134,7 @@ Ext.define('Rd.view.meshes.vcMeshDevice', {
         var cloud = this.lookup('scope').getValue() === 'cloud_wide';
         this.lookup('scopeHint').setHtml((cloud ?
             '<i class="x-fa fa-exclamation-triangle"></i> Applies on every mesh and AP profile of this cloud: their nodes and access points all get the change.' :
-            'Applies on the nodes of this mesh only.') +
+            this.w('only')) +
             '<br>A device has one of block, speed limit or firewall: applying one replaces the other.');
         this.lookup('scopeHint').toggleCls('warn', cloud);
     },
@@ -138,8 +156,8 @@ Ext.define('Rd.view.meshes.vcMeshDevice', {
         me.lookup('limitRemove').setHidden(!d.limit_flag);
         me.lookup('limitApply').setText(d.limit_flag ? 'Change limit' : 'Apply limit');
         me.lookup('blockText').setHtml(d.block_flag ?
-            '<p><b>This device is blocked</b>' + (d.cloud_flag ? ' on the whole cloud' : ' on this mesh') + '. Unblock it to let it connect again.</p>' :
-            '<p>A blocked device cannot connect to the SSIDs of ' + (me.lookup('scope').getValue() === 'cloud_wide' ? 'this cloud' : 'this mesh') + '.</p>');
+            '<p><b>This device is blocked</b>' + (d.cloud_flag ? ' on the whole cloud' : ' on ' + me.w('here')) + '. Unblock it to let it connect again.</p>' :
+            '<p>A blocked device cannot connect to the SSIDs of ' + (me.lookup('scope').getValue() === 'cloud_wide' ? 'this cloud' : me.w('here')) + '.</p>');
         me.lookup('blockRemove').setHidden(!d.block_flag);
         me.lookup('blockApply').setHidden(!!d.block_flag);
         fw = Ext.Array.findBy(me.lookup('fwProfile').getOptions ? (me.lookup('fwProfile').getStore().getRange()) : [], function (r) { return r.get('text') === d.fw_profile; });
@@ -167,7 +185,7 @@ Ext.define('Rd.view.meshes.vcMeshDevice', {
             done(me.d);
             me.fillActions();
             me.render(me.report ? me.report.device_info || null : null);
-            me.lookup('note').setHtml('<i class="x-fa fa-check"></i> ' + U.esc(okText) + (what === 'alias' ? '' : ' The nodes get it with their next check-in.'));
+            me.lookup('note').setHtml('<i class="x-fa fa-check"></i> ' + U.esc(okText) + (what === 'alias' ? '' : ' ' + me.w('nodes')));
             if (o.changed) { o.changed(); }
         }, function (err) {
             if (me.destroyed) { return; }
@@ -222,7 +240,7 @@ Ext.define('Rd.view.meshes.vcMeshDevice', {
 
     onBlock: function () {
         var me = this, scope = me.scope();
-        Rd.util.Ui.confirm('Block device', 'Block <b>' + Rd.util.Ui.esc(me.d.alias || me.d.mac) + '</b> on ' + (scope === 'cloud_wide' ? 'every mesh and AP profile of this cloud' : 'this mesh') + '?', function (b) {
+        Rd.util.Ui.confirm('Block device', 'Block <b>' + Rd.util.Ui.esc(me.d.alias || me.d.mac) + '</b> on ' + (scope === 'cloud_wide' ? 'every mesh and AP profile of this cloud' : me.w('here')) + '?', function (b) {
             if (b !== 'yes') { return; }
             me.send('block', { scope: scope }, me.lookup('blockApply'), function (d) {
                 d.block_flag = true;
