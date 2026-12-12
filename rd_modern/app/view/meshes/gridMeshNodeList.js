@@ -6,6 +6,7 @@
 Ext.define('Rd.view.meshes.gridMeshNodeList', {
     extend      : 'Rd.view.common.gridList',
     xtype       : 'gridMeshNodeList',
+    requires    : ['Rd.view.meshes.Uplink'],
 
     emptyText   : '<div class="rd-placeholder"><h2>No nodes match</h2><p>Try a different search. Nodes are added on a mesh\'s Nodes screen, or from Unknown nodes.</p></div>',
 
@@ -48,6 +49,13 @@ Ext.define('Rd.view.meshes.gridMeshNodeList', {
         sortable    : false,
         cell        : { encodeHtml: false },
         renderer    : function (v, r) { return Rd.view.meshes.gridMeshNodeList.dayHtml(v, r.get('uptimhistpct'), r.get('last_contact')); }
+    }, {
+        text        : 'Internet',
+        dataIndex   : 'wbw_signal',
+        width       : 170,
+        sortable    : false,
+        cell        : { encodeHtml: false },
+        renderer    : function (v, r) { return Rd.view.meshes.Uplink.badgeHtml(r.getData(), { compact: true }); }
     }, {
         text        : 'IP',
         dataIndex   : 'ip',

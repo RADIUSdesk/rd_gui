@@ -3,13 +3,14 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
     extend  : 'Rd.view.meshes.vcMeshMonitor',
     alias   : 'controller.vcMeshNodeDetails',
 
-    requires: ['Rd.view.meshes.vcMeshMonitor'],
+    requires: ['Rd.view.meshes.vcMeshMonitor', 'Rd.view.meshes.Uplink', 'Rd.view.meshes.pnlMeshNodes'],
 
     BANDS   : { two: '2.4 GHz', five: '5 GHz', five_lower: '5 GHz lower', five_upper: '5 GHz upper' },
 
     init: function () {
         var me = this;
         me.selected = {};
+        me.uplinkOpen = {};     // Node id → its internet connection detail is open (kept over reloads)
         me.lookup('cards').on('painted', function (c) {
             c.el.on('click', me.onCardsClick, me);
         }, me, { single: true });
@@ -94,18 +95,21 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
     cardHtml: function (n) {
         var me = this, U = Rd.util.Ui, M = Rd.view.meshes.MeshMonitor, rows = [], used = (n.mem_total || 0) - (n.mem_free || 0),
             memPct = n.mem_total ? Math.round(used / n.mem_total * 100) : null, radios = [], fw = me.prop(n.release, 'DISTRIB_DESCRIPTION'),
-            cpu = me.prop(n.cpu, 'system_type') || me.prop(n.cpu, 'cpu_model'), sel = !!me.selected[n.id];
+            cpu = me.prop(n.cpu, 'system_type') || me.prop(n.cpu, 'cpu_model'), sel = !!me.selected[n.id], L = Rd.view.meshes.Uplink,
+            open = !!me.uplinkOpen[n.id] && L.hasDetail(n);
         [0, 1, 2].forEach(function (i) {
             if (n['mesh' + i] && n['mesh' + i + '_channel']) {
                 radios.push((me.BANDS[n['mesh' + i + '_frequency_band']] || n['mesh' + i + '_frequency_band']) + ' · channel ' + n['mesh' + i + '_channel'] +
                     (n['mesh' + i + '_txpower'] ? ' · ' + n['mesh' + i + '_txpower'] + ' dBm' : ''));
             }
         });
+        rows.push(['Internet', L.badgeHtml(n, { act: L.hasDetail(n), open: open })]);
         rows.push(['Mesh IP', '<span class="mono">' + U.esc(n.ip || '—') + '</span>']);
-        if (n.gateway === 'yes' && n.lan_ip) {
-            rows.push(['LAN', '<span class="mono">' + U.esc(n.lan_ip) + '</span> <span class="rd-muted">' + U.esc((n.lan_proto || '').toUpperCase()) + (n.lan_gw ? ' via ' + U.esc(n.lan_gw) : '') + '</span>']);
+        if (n.gateway === 'yes') {
+            rows.push(['LAN IP', n.lan_ip ? '<span class="mono">' + U.esc(n.lan_ip) + '</span>' + (n.lan_gw ? ' <span class="rd-muted">gateway</span> <span class="mono">' + U.esc(n.lan_gw) + '</span>' : '') +
+                (n.lan_proto ? ' <span class="rd-muted">(' + U.esc(n.lan_proto.toUpperCase()) + ')</span>' : '') : '<span class="rd-muted">Not reported</span>']);
         }
-        rows.push(['Public IP', '<span class="mono">' + U.esc(n.last_contact_from_ip || '—') + '</span>']);
+        rows.push(['<span title="The public address the node reports in from">Reports from IP</span>', '<span class="mono">' + U.esc(n.last_contact_from_ip || '—') + '</span>']);
         rows.push(['MAC', '<span class="mono">' + U.esc(n.mac) + '</span>']);
         if (radios.length) { rows.push(['Mesh radio', U.esc(radios.join(', '))]); }
         if (fw) { rows.push(['Firmware', U.esc(fw)]); }
@@ -116,6 +120,7 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
         }
         return '<div class="rd-mon-node' + (n.state === 'up' ? '' : ' off') + (sel ? ' sel' : '') + '" data-id="' + n.id + '">' +
             '<div class="nh"><label class="rd-mon-check" title="Select"><input type="checkbox" data-act="sel"' + (sel ? ' checked' : '') + '><span></span></label>' +
+            '<div class="rd-nodepic"><img src="' + Rd.view.meshes.pnlMeshNodes.photo(n.hw_photo) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>' +
             '<div class="who"><div class="n">' + U.esc(n.name) + (n.gateway === 'yes' ? ' <span class="rd-tag info"><i class="x-fa fa-globe-africa"></i> Gateway</span>' : '') + '</div>' +
             '<div class="s">' + U.esc(n.hw_human || n.hardware || '') + (n.description ? ' · ' + U.esc(n.description) : '') + '</div></div>' +
             M.stateHtml(n.state, 'Online', 'Offline') + '</div>' +
@@ -127,6 +132,7 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
             '</div>' +
             '<div class="nhist"><div class="k">Last 24 hours</div><div class="hrow">' + me.histHtml(n) + '</div></div>' +
             '<dl class="nd">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
+            (open ? L.detailHtml(n) : '') +
             '<div class="nf">' +
             '<button class="rd-btn ghost sm" data-act="history"><i class="x-fa fa-history"></i> Commands</button>' +
             '<button class="rd-btn ghost sm" data-act="cmd"><i class="x-fa fa-terminal"></i> Run command</button>' +
@@ -153,6 +159,10 @@ Ext.define('Rd.view.meshes.vcMeshNodeDetails', {
         }
         if (!act) { return; }
         switch (act.getAttribute('data-act')) {
+            case 'uplink':
+                if (me.uplinkOpen[id]) { delete me.uplinkOpen[id]; } else { me.uplinkOpen[id] = true; }
+                card.outerHTML = me.cardHtml(me.find(id));
+                break;
             case 'restart': me.restart([id]); break;
             case 'cmd': me.command([id], false); break;
             case 'history': me.command([id], true); break;

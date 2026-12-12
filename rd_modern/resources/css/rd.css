@@ -1074,6 +1074,45 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-mon-check span { display:none; }
 .rd-mon-sel, .rd-mon-sel .x-innerhtml { font-size:12.5px; margin-left:8px; }
 
+/* How a node or AP gets online (Rd.view.meshes.Uplink): a chip, coloured by signal, and its detail */
+.rd-uplink { --q:var(--fg-3); display:inline-flex; align-items:center; gap:7px; max-width:100%; font:inherit; font-size:12.5px; line-height:18px; color:var(--fg); background:var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:2px 10px 2px 8px; white-space:nowrap; vertical-align:middle; }
+.rd-uplink > i { color:var(--q); font-size:12px; width:14px; text-align:center; }
+.rd-uplink .v { font-weight:600; font-variant-numeric:tabular-nums; } .rd-uplink .v small { font-weight:400; color:var(--fg-3); font-size:11px; }
+.rd-uplink .m { width:34px; height:5px; border-radius:3px; background:var(--line-strong); overflow:hidden; flex:none; }
+.rd-uplink .m span { display:block; height:100%; background:var(--q); border-radius:3px; }
+.rd-uplink .l { color:var(--fg-2); overflow:hidden; text-overflow:ellipsis; }
+.rd-uplink.plain { background:transparent; border-color:transparent; padding-left:0; } .rd-uplink.plain > i { color:var(--fg-2); } .rd-uplink.plain .l { color:var(--fg); }
+.rd-uplink.u-good, .rd-uplink-panel .u-good { --q:var(--ok); }
+.rd-uplink.u-fair, .rd-uplink-panel .u-fair { --q:#6aa84f; }
+.rd-uplink.u-weak, .rd-uplink-panel .u-weak { --q:var(--warn); }
+.rd-uplink.u-poor, .rd-uplink-panel .u-poor { --q:var(--bad); }
+.rd-uplink.u-stale, .rd-uplink-panel .u-none { --q:var(--fg-3); }
+[data-theme=dark] .rd-uplink.u-fair, [data-theme=dark] .rd-uplink-panel .u-fair { --q:#8bc96c; }
+button.rd-uplink { cursor:pointer; } button.rd-uplink:hover { border-color:var(--line-strong); background:var(--surface); }
+button.rd-uplink:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.rd-uplink .c { font-size:9px; color:var(--fg-3); transition:transform .15s; } .rd-uplink.open .c { transform:rotate(180deg); }
+.rd-uplink.open { border-color:var(--accent); }
+.rd-uplink-panel { border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface-2); padding:12px; display:flex; flex-direction:column; gap:12px; font-size:12.5px; }
+.rd-uplink-panel .uh { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; color:var(--fg); }
+.rd-uplink-panel .uh i { color:var(--fg-2); } .rd-uplink-panel .uh .rd-muted { font-size:12px; }
+.rd-uplink-panel .um { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px 14px; }
+.rd-uplink-panel .mtr .mh { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:4px; }
+.rd-uplink-panel .mtr .k { color:var(--fg-3); font-size:11.5px; }
+.rd-uplink-panel .mtr .mv { font-weight:600; font-variant-numeric:tabular-nums; color:var(--fg); white-space:nowrap; }
+.rd-uplink-panel .mtr .mv small { font-weight:400; color:var(--fg-3); font-size:11px; }
+.rd-uplink-panel .mtr .w { font-weight:500; font-size:11.5px; color:var(--q); margin-left:4px; }
+.rd-uplink-panel .mtr .mb { height:6px; border-radius:3px; background:var(--line-strong); overflow:hidden; }
+.rd-uplink-panel .mtr .mb span { display:block; height:100%; background:var(--q); border-radius:3px; }
+.rd-uplink-panel dl.uf { display:grid; grid-template-columns:110px minmax(0,1fr); gap:5px 10px; margin:0; }
+.rd-uplink-panel dl.uf dt { color:var(--fg-3); } .rd-uplink-panel dl.uf dd { margin:0; color:var(--fg); min-width:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.rd-uplink-panel .tr { display:inline-flex; gap:14px; flex-wrap:wrap; }
+.rd-uplink-panel .up { display:flex; align-items:center; gap:10px; }
+.rd-uplink-panel .up img { width:36px; height:36px; object-fit:contain; background:#fff; border-radius:var(--r-sm); border:1px solid var(--line); padding:2px; }
+.rd-uplink-panel .up > i { width:36px; height:36px; display:grid; place-items:center; border-radius:var(--r-sm); background:var(--surface); border:1px solid var(--line); color:var(--fg-2); }
+.rd-uplink-panel .up .pn { font-weight:600; color:var(--fg); }
+.rd-apov-net { grid-column:1 / -1; } .rd-apov-net .rd-uplink-panel { border:0; background:none; padding:0; }
+.x-gridcell .rd-uplink { font-size:12px; }
+
 /* Device drawer */
 .rd-meshdev-body > .x-body-el { padding:16px 20px 24px; }
 .rd-meshdev-facts { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
