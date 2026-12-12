@@ -19,7 +19,8 @@ Ext.define('Rd.view.aps.pnlAp', {
         'Rd.view.aps.pnlApBandwidth',
         'Rd.view.aps.pnlApSqm',
         'Rd.view.aps.pnlApWan',
-        'Rd.view.aps.pnlApVpn'
+        'Rd.view.aps.pnlApVpn',
+        'Rd.view.aps.pnlApVpnSetup'
     ],
 
     controller  : 'vcAp'

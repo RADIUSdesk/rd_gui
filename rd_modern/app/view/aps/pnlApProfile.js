@@ -12,6 +12,7 @@ Ext.define('Rd.view.aps.pnlApProfile', {
         'Rd.view.common.pnlSidePage',
         'Rd.view.aps.vcApProfile',
         'Rd.view.aps.pnlApProfileOverview',
+        'Rd.view.aps.pnlApProfileMap',
         'Rd.view.aps.pnlApProfileGeneral'
     ],
 

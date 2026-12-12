@@ -1,8 +1,8 @@
 /**
  * Every access point (Classic's "APs" tab next to AP profiles). A row tap opens the AP's own
  * page (Rd.view.aps.pnlAp); Open profile goes to its profile. The toolbar rights are the
- * Classic grid's (ap-profiles/menu_for_aps_grid); its Add (pick a profile first), Edit, the
- * command, restart and admin state buttons and the CSV upload / download are not ported yet.
+ * Classic grid's (ap-profiles/menu_for_aps_grid). New AP picks a profile first, then the AP
+ * drawer of that profile (as Unknown nodes › Add to AP profile); Edit opens the AP's Device page.
  */
 Ext.define('Rd.view.aps.vcApList', {
     extend  : 'Rd.view.common.vcList',
@@ -23,14 +23,14 @@ Ext.define('Rd.view.aps.vcApList', {
     ACTIONS: {
         back        : { place: 'head', text: 'AP profiles', icon: 'fa-arrow-left', fn: 'onBack', cls: 'ghost' },
         unknown     : { place: 'head', text: 'Unknown nodes', icon: 'fa-question-circle', fn: 'onUnknown' },
-        add         : { place: 'head', text: 'New AP', icon: 'fa-plus', todo: true },
-        upload      : { place: 'head', text: 'Upload CSV list', icon: 'fa-upload', todo: true },
-        csv         : { place: 'head', text: 'Download CSV list', icon: 'fa-download', todo: true },
+        add         : { place: 'head', text: 'New AP', icon: 'fa-plus', fn: 'onAddAp' },
+        upload      : { place: 'head', text: 'Upload CSV list', icon: 'fa-upload', fn: 'onUpload' },
+        csv         : { place: 'head', text: 'Download CSV list', icon: 'fa-download', fn: 'onExport' },
         view        : { place: 'bulk', text: 'Open',         icon: 'fa-search',  fn: 'onOpenSel', single: true },
         profile     : { place: 'bulk', text: 'Open profile', icon: 'fa-wifi',    fn: 'onProfileSel', single: true },
-        edit        : { place: 'bulk', text: 'Edit',         icon: 'fa-pen',     todo: true },
+        edit        : { place: 'bulk', text: 'Edit',         icon: 'fa-pen',     fn: 'onEditAp', single: true },
         execute     : { place: 'bulk', text: 'Run command',  icon: 'fa-terminal', fn: 'onRunSel' },
-        config      : { place: 'bulk', text: 'Config call',  icon: 'fa-cog',     todo: true },
+        config      : { place: 'bulk', text: 'Config call',  icon: 'fa-cog',     fn: 'onConfigSel', single: true },
         restart     : { place: 'bulk', text: 'Restart',      icon: 'fa-power-off', fn: 'onRestartSel' },
         activate    : { place: 'bulk', text: 'Activate',     icon: 'fa-play',    fn: 'onActivateSel' },
         suspend     : { place: 'bulk', text: 'Suspend',      icon: 'fa-pause',   fn: 'onSuspendSel' },
@@ -90,6 +90,84 @@ Ext.define('Rd.view.aps.vcApList', {
     onProfileSel: function () {
         var r = this.one();
         if (r) { this.redirectTo(Rd.getApplication().getController('cApProfiles').pageHash(r.get('ap_profile_id'))); }
+    },
+
+    onEditAp: function () {
+        var r = this.one();
+        if (r) { this.redirectTo(this.api().pageHash(r.getId(), 'device')); }
+    },
+
+    /** What the AP gets when it asks for its config (Classic's Config call): a sample, it does not count as fetched. */
+    onConfigSel: function () {
+        var r = this.one();
+        if (r) { this.api().openConfig(r.get('mac')); }
+    },
+
+    onUpload: function () {
+        Rd.view.aps.pnlApImport.open(this.store);
+    },
+
+    /** Pick the AP profile, then that profile's AP drawer. */
+    onAddAp: function () {
+        var me = this, U = Rd.util.Ui, dlg = Ext.create({
+            xtype       : 'dialog',
+            cls         : 'rd-dialog',
+            title       : 'New access point',
+            width       : 440,
+            closable    : true,
+            alwaysOnTop : true,
+            layout      : { type: 'vbox', align: 'stretch' },
+            defaults    : { labelAlign: 'top', cls: 'rd-field', errorTarget: 'under' },
+            items: [{
+                xtype   : 'component',
+                cls     : 'rd-hint',
+                html    : 'An access point belongs to an AP profile: it gets the SSIDs and exit points of it. Next you fill in its MAC address, model and name.'
+            }, {
+                xtype       : 'combobox',
+                itemId      : 'profile',
+                label       : 'AP profile',
+                placeholder : 'Loading…',
+                required    : true,
+                queryMode   : 'local',
+                anyMatch    : true,
+                forceSelection: true,
+                displayField: 'name',
+                valueField  : 'id',
+                itemTpl     : '<div class="rd-hwopt"><div><b>{name:htmlEncode}</b><div class="s">{nodes} access point<tpl if="nodes != 1">s</tpl></div></div></div>',
+                store       : { fields: ['id', 'name', 'nodes'], data: [] }
+            }],
+            buttons: [{
+                text    : 'Cancel',
+                cls     : 'rd-btn',
+                handler : function () { dlg.destroy(); }
+            }, {
+                text    : 'Next',
+                cls     : 'rd-btn primary',
+                itemId  : 'next',
+                disabled: true,
+                handler : function () {
+                    var f = dlg.down('#profile'), p = f.getSelection();
+                    if (!p) { f.setError('Pick an AP profile'); return; }
+                    dlg.destroy();
+                    Rd.view.aps.pnlApDevice.open(p.get('id'), null, function () {
+                        U.toast('Added to ' + p.get('name') + '. It gets its settings the next time it asks.');
+                        me.store.load();
+                    }, { rdSub: 'Into ' + p.get('name') });
+                }
+            }]
+        });
+        dlg.show();
+        Rd.getApplication().getController('cUnknownNodes').apProfiles().then(function (list) {
+            var f;
+            if (dlg.destroyed) { return; }
+            f = dlg.down('#profile');
+            f.getStore().setData(list);
+            f.setPlaceholder(list.length ? 'Pick an AP profile' : 'This cloud has no AP profile yet. Add one under AP profiles first.');
+            if (list.length === 1) { f.setValue(list[0].id); }
+            dlg.down('#next').setDisabled(!list.length);
+        }, function (err) {
+            if (!dlg.destroyed) { U.toast(U.errorText(err, 'Could not load the AP profiles')); }
+        });
     },
 
     onRunSel: function () {

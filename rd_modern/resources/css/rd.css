@@ -1237,3 +1237,7 @@ a.rd-realmlink:hover { color:var(--accent-ink); border-bottom-color:var(--accent
 .rd-speed-row .w .rd-muted { font-size:12px; }
 .rd-speed-row .d { white-space:nowrap; font-variant-numeric:tabular-nums; }
 @media (max-width: 700px) { .rd-speed-row { grid-template-columns:minmax(0,1fr) 90px 90px 28px; } .rd-speed-row .d.rd-muted { display:none; } }
+
+/* APdesk: an AP's VPN connections */
+.rd-vpnconn .rd-seg .x-button { flex:1 1 auto; }
+.rd-vpnconn [data-v].rd-pick { margin:6px 6px 0 0; }

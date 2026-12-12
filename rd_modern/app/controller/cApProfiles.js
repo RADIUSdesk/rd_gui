@@ -50,6 +50,8 @@ Ext.define('Rd.controller.cApProfiles', {
         urlSettingsView : '/cake4/rd_cake/ap-profiles/ap-profile-settings-view.json',
         urlSettingsEdit : '/cake4/rd_cake/ap-profiles/ap-profile-settings-edit.json',
         urlAps          : '/cake4/rd_cake/aps/index.json',
+        urlMapApSave    : '/cake4/rd_cake/ap-profiles/map-ap-save.json',
+        urlMapApDelete  : '/cake4/rd_cake/ap-profiles/map-ap-delete.json',
         urlApView       : '/cake4/rd_cake/ap-profiles/ap-profile-ap-view.json',
         urlApAdd        : '/cake4/rd_cake/ap-profiles/ap-profile-ap-add.json',
         urlApEdit       : '/cake4/rd_cake/ap-profiles/ap-profile-ap-edit.json',
@@ -107,6 +109,7 @@ Ext.define('Rd.controller.cApProfiles', {
     PARTS: [
         { group: 'Monitor' },
         { id: 'overview',     text: 'Overview',          icon: 'fa-th-large', xtype: 'pnlApProfileOverview' },
+        { id: 'map',          text: 'Map',               icon: 'fa-map-marked-alt', xtype: 'pnlApProfileMap' },
         { group: 'Configure' },
         { id: 'general',      text: 'General',           icon: 'fa-cogs', xtype: 'pnlApProfileGeneral' },
         { id: 'ssids',        text: 'SSIDs',             icon: 'fa-wifi', xtype: 'pnlApEntries' },

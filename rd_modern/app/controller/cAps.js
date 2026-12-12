@@ -39,6 +39,10 @@ Ext.define('Rd.controller.cAps', {
     config  : {
         urlIndex    : '/cake4/rd_cake/aps/index.json',
         urlMenu     : '/cake4/rd_cake/ap-profiles/menu_for_aps_grid.json',
+        urlExportCsv: '/cake4/rd_cake/aps/export-csv',
+        urlCsvImport: '/cake4/rd_cake/ap-profiles/ap-profile-ap-import.json',
+        urlSampleCsv: '/cake4/rd_cake/files/sample_csv/ap.csv',
+        urlConfig   : '/cake4/rd_cake/nodes/get-config-for-node.json',
         urlInfo     : '/cake4/rd_cake/aps/get-info.json',
         urlDelete   : '/cake4/rd_cake/ap-profiles/ap_profile_ap_delete.json',
         urlClients  : '/cake4/rd_cake/ap-reports/view-clients.json',
@@ -54,6 +58,9 @@ Ext.define('Rd.controller.cAps', {
         urlIperfBusy    : '/cake4/rd_cake/iperf-tests/busy-check.json',
         urlIperfStart   : '/cake4/rd_cake/iperf-tests/start-test.json',
         urlIperfDelete  : '/cake4/rd_cake/iperf-tests/delete.json',
+        urlVpnIndex : '/cake4/rd_cake/vpn-connections/ap-index.json',
+        urlVpnSave  : '/cake4/rd_cake/vpn-connections/ap-save.json',
+        urlVpnExits : '/cake4/rd_cake/vpn-connections/ap-vpn-exits.json',
         urlActions  : '/cake4/rd_cake/ap-actions/index.json',
         urlActionAdd: '/cake4/rd_cake/ap-actions/add.json',
         urlRestart  : '/cake4/rd_cake/ap-actions/restart-aps.json',
@@ -97,7 +104,7 @@ Ext.define('Rd.controller.cAps', {
         { id: 'commands',   text: 'Commands',           icon: 'fa-terminal', xtype: 'pnlApCommands' },
         { group: 'Configure' },
         { id: 'device',     text: 'Device',             icon: 'fa-microchip', xtype: 'pnlApConfigDevice' },
-        { id: 'vpn-setup',  text: 'VPN connections',    icon: 'fa-shield-alt' }
+        { id: 'vpn-setup',  text: 'VPN connections',    icon: 'fa-shield-alt', xtype: 'pnlApVpnSetup' }
     ],
 
     CLASSIC_PLACE: 'APdesk › APs',
@@ -305,6 +312,82 @@ Ext.define('Rd.controller.cAps', {
 
     iperfDelete: function (ids) {
         return Rd.util.Session.request(this.getUrlIperfDelete(), null, 'POST', ids.map(function (id) { return { id: id }; }));
+    },
+
+    // ------------------------------------------------------------ APs list: CSV and config
+
+    /** The columns of the CSV download (aps/export-csv writes these; ap_profile as its name). */
+    CSV_COLUMNS: ['name', 'ap_profile', 'description', 'mac', 'hardware', 'admin_state', 'last_contact', 'last_contact_from_ip', 'lan_ip', 'config_fetched'],
+
+    /**
+     * Classic's CSV upload: csv_file and ap_profile_id as multipart. The backend adds the rows it
+     * can and skips the others without saying which, so the caller counts the profile's APs.
+     */
+    importCsv: function (profileId, file) {
+        var url = this.getUrlCsvImport(), params = Ext.Ajax.getExtraParams() || {}, data = new FormData();
+        data.append('cloud_id', Rd.util.Session.cloudId);
+        data.append('ap_profile_id', profileId);
+        data.append('csv_file', file, file.name);
+        return new Ext.Promise(function (resolve, reject) {
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', url + '?' + Ext.Object.toQueryString(params));
+            xhr.timeout = 120000;
+            xhr.onload = function () {
+                var j = Ext.decode(xhr.responseText || '', true);
+                if (xhr.status === 200 && j && j.success) { resolve(j); } else { reject(j || { message: xhr.status + ' ' + (xhr.statusText || 'Upload failed') }); }
+            };
+            xhr.onerror = xhr.ontimeout = function () { reject({ message: 'The upload did not reach the server' }); };
+            xhr.send(data);
+        });
+    },
+
+    /** The config an AP gets when it asks (sample: the backend does not mark it as fetched), in a new tab as Classic does. */
+    openConfig: function (mac) {
+        window.open(this.getUrlConfig() + '?' + Ext.Object.toQueryString({ mac: mac, version: '22.03', gateway: 'true', sample: 'true' }), '_blank');
+    },
+
+    // ------------------------------------------------------------ Configure › VPN connections
+
+    /** The fields of a VPN connection per type (what Classic's cntApVpnEntry sends for it). */
+    VPN_FIELDS: {
+        wg      : ['wg_private_key', 'wg_public_key', 'wg_address', 'wg_endpoint', 'wg_port'],
+        ovpn    : ['ovpn_server', 'ovpn_port', 'ovpn_ca', 'ovpn_cert', 'ovpn_key', 'ovpn_tls', 'ovpn_tls_value'],
+        ipsec   : ['ipsec_server', 'ipsec_server_id', 'ipsec_if_id', 'ipsec_xfrm_ip', 'ipsec_xfrm_gw', 'ipsec_client_id', 'ipsec_ca', 'ipsec_cert', 'ipsec_key',
+            'ipsec_proposals', 'ipsec_esp_proposals'],
+        zt      : ['zt_network_id']
+    },
+
+    /** The VPN connections of an AP, with the exits (ap_vpn_exits) and MACs (ap_vpn_macs, one a line) they route. */
+    vpnConnections: function (apId) {
+        return Rd.util.Session.request(this.getUrlVpnIndex(), { ap_id: apId }).then(function (r) {
+            return ((r.data || {}).connections || []).reverse();      // The backend sorts by name, descending
+        });
+    },
+
+    /** The NAT exits of the AP's profile a connection can be the gateway for. */
+    vpnExits: function (apId) {
+        return Rd.util.Session.request(this.getUrlVpnExits(), { ap_id: apId }).then(function (r) {
+            return r.items || [];
+        });
+    },
+
+    /**
+     * Save the whole list of an AP's VPN connections: the backend deletes those not sent. Each
+     * goes as flat keys <id>_<field> (a new one as 0<n>_<field>), as Classic's form did.
+     */
+    saveVpnConnections: function (apId, list) {
+        var me = this, body = { ap_id: apId }, n = 0;
+        list.forEach(function (c) {
+            var key = c.id ? String(c.id) : '0' + (++n);
+            body[key + '_name'] = c.name;
+            body[key + '_vpn_type'] = c.vpn_type;
+            (me.VPN_FIELDS[c.vpn_type] || []).forEach(function (f) {
+                body[key + '_' + f] = c[f] === null || c[f] === undefined ? '' : c[f];
+            });
+            body[key + '_ap_vpn_exits'] = (c.ap_vpn_exits || []).slice();
+            body[key + '_ap_vpn_macs'] = c.ap_vpn_macs || '';
+        });
+        return Rd.util.Session.request(me.getUrlVpnSave(), null, 'POST', body);
     },
 
     // ------------------------------------------------------------ Commands (as cMeshes for nodes)
