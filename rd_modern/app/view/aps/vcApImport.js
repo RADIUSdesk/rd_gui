@@ -1,6 +1,7 @@
 /**
- * APs CSV upload drawer. ap-profile-ap-import adds the rows it can and skips the rest without
- * saying which, so this counts the profile's APs before and after.
+ * APs CSV upload drawer. ap-profile-ap-import adds the rows it can and skips the rest; since
+ * rd_cake5 backend-round it says which (data.added / data.skipped, with line and reason). With an
+ * older backend this counts the profile's APs before and after instead.
  */
 Ext.define('Rd.view.aps.vcApImport', {
     extend  : 'Ext.app.ViewController',
@@ -143,14 +144,26 @@ Ext.define('Rd.view.aps.vcApImport', {
             before = r[0].length;
             rows = r[1];
             return me.api().importCsv(prof.get('id'), file);
-        }).then(function () {
-            return P.aps(prof.get('id'));
-        }).then(function (after) {
-            var added = Math.max(0, after.length - before), skipped = rows === null ? null : Math.max(0, rows - added);
+        }).then(function (j) {
+            var d = j && j.data;
+            if (d && Ext.isArray(d.added) && Ext.isArray(d.skipped)) { return d; }    // The backend's own report
+            return P.aps(prof.get('id')).then(function (after) {
+                return { count: Math.max(0, after.length - before) };
+            });
+        }).then(function (rep) {
+            var report = !!rep.added,
+                // The heading line is skipped too: leave lines without a MAC out of the report
+                skippedRows = report ? rep.skipped.filter(function (s) { return /^([0-9a-f]{2}[:-]){5}[0-9a-f]{2}$/i.test(String(s.mac || '').trim()); }) : null,
+                added = report ? rep.added.length : rep.count,
+                skipped = report ? skippedRows.length : (rows === null ? null : Math.max(0, rows - added)),
+                why = report ? skippedRows.slice(0, 5).map(function (s) {
+                    return '<br><span class="rd-muted">Line ' + s.line + ' (' + U.esc(s.mac) + '): ' + U.esc(s.reason || 'skipped') + '</span>';
+                }).join('') + (skippedRows.length > 5 ? '<br><span class="rd-muted">and ' + (skippedRows.length - 5) + ' more</span>' : '') : '';
             me.busy = false;
             me.showStatus('<i class="x-fa ' + (skipped ? 'fa-exclamation-triangle' : 'fa-check-circle') + '"></i> <b>Uploaded</b><br>' +
                 '<span class="rd-imp-n">' + added + '</span> ' + (added === 1 ? 'access point' : 'access points') + ' added to ' + U.esc(prof.get('name')) +
-                (skipped ? ' · <span class="rd-imp-n">' + skipped + '</span> ' + (skipped === 1 ? 'row' : 'rows') + ' skipped (unknown model, or the MAC address is already in use)' : '') +
+                (skipped ? ' · <span class="rd-imp-n">' + skipped + '</span> ' + (skipped === 1 ? 'row' : 'rows') + ' skipped' + (report ? '' : ' (unknown model, or the MAC address is already in use)') : '') +
+                why +
                 '<br><span class="rd-muted">They get their settings the next time they ask.</span>', skipped ? 'warn' : 'ok');
             me.setFile(null);
             me.lookup('closeBtn').setText('Close');
