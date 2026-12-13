@@ -1,6 +1,6 @@
 /**
  * Base of the Monitor screens' controllers: the shared span (Rd.view.meshes.MeshMonitor), the
- * reload menu with auto reload (as on the Overview), and a reload when the screen comes back
+ * one-tap reload button and the auto reload menu beside it (as on the Overview), and a reload when the screen comes back
  * with another span. A screen implements load() and may implement onTheme().
  */
 Ext.define('Rd.view.meshes.vcMeshMonitor', {
@@ -69,10 +69,10 @@ Ext.define('Rd.view.meshes.vcMeshMonitor', {
     },
 
     setReloadMenu: function () {
-        var me = this, opts = [[0, 'Stop auto reload'], [30, 'Every 30 seconds'], [60, 'Every minute'], [300, 'Every 5 minutes']];
-        me.lookup('reloadBtn').setMenu({
+        var me = this, opts = [[0, 'Off'], [30, 'Every 30 seconds'], [60, 'Every minute'], [300, 'Every 5 minutes']];
+        me.lookup('autoBtn').setMenu({
             cls     : 'rd-menu',
-            items   : [{ text: 'Reload now', iconCls: 'x-fa fa-sync-alt', handler: me.onReload, scope: me }, { xtype: 'menuseparator' }].concat(opts.map(function (o) {
+            items   : opts.map(function (o) {
                 return {
                     text    : o[1],
                     group   : 'rdAutoMon' + me.getView().getId(),
@@ -81,13 +81,13 @@ Ext.define('Rd.view.meshes.vcMeshMonitor', {
                     checked : (me.autoSecs || 0) === o[0],
                     handler : function () { me.setAutoReload(o[0]); }
                 };
-            }))
+            })
         });
     },
 
     /** Only reloads while the screen is on screen (the cards stay alive in the background). */
     setAutoReload: function (secs) {
-        var me = this, info = me.lookup('autoInfo');
+        var me = this, info = me.lookup('autoInfo'), btn = me.lookup('autoBtn');
         if (me.autoTimer) {
             clearInterval(me.autoTimer);
             me.autoTimer = null;
@@ -101,6 +101,9 @@ Ext.define('Rd.view.meshes.vcMeshMonitor', {
         if (info && !info.destroyed) {
             info.setHidden(!me.autoSecs);
             info.setHtml(me.autoSecs ? 'Auto reload: ' + (me.autoSecs < 60 ? me.autoSecs + 's' : (me.autoSecs / 60) + ' min') : '');
+        }
+        if (btn && !btn.destroyed) {
+            btn.toggleCls('rd-on', !!me.autoSecs);
         }
     },
 

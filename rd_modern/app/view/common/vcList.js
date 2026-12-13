@@ -649,20 +649,21 @@ Ext.define('Rd.view.common.vcList', {
     },
 
     // ------------------------------------------------------------ Auto reload (Classic's reload split button)
+    // One tap on the reload button reloads; the auto reload times sit on the clock button beside it.
 
     setReloadMenu: function (on) {
-        var me = this, btn = me.lookup('reloadBtn'), opts = [[0, 'Stop auto reload'], [30, 'Every 30 seconds'], [60, 'Every minute'], [300, 'Every 5 minutes']];
-        if (!on) {
-            btn.setMenu(null);
-            btn.setArrow(false);
-            btn.setTooltip('Reload');
+        var me = this, btn = me.lookup('autoBtn'), opts = [[0, 'Off'], [30, 'Every 30 seconds'], [60, 'Every minute'], [300, 'Every 5 minutes']];
+        if (!btn) {
             return;
         }
-        btn.setTooltip(null);   // The menu opens on tap; a tooltip would cover it
-        btn.setArrow(true);
+        btn.setHidden(!on);
+        if (!on) {
+            me.setAutoReload(0);
+            return;
+        }
         btn.setMenu({
             cls     : 'rd-menu',
-            items   : [{ text: 'Reload now', iconCls: 'x-fa fa-sync-alt', handler: me.onReload, scope: me }, { xtype: 'menuseparator' }].concat(opts.map(function (o) {
+            items   : opts.map(function (o) {
                 return {
                     text    : o[1],
                     group   : 'rdAuto',
@@ -671,12 +672,12 @@ Ext.define('Rd.view.common.vcList', {
                     checked : (me.autoSecs || 0) === o[0],
                     handler : function () { me.setAutoReload(o[0]); }
                 };
-            }))
+            })
         });
     },
 
     setAutoReload: function (secs) {
-        var me = this, info = me.lookup('autoInfo');
+        var me = this, info = me.lookup('autoInfo'), btn = me.lookup('autoBtn');
         if (me.autoTimer) {
             clearInterval(me.autoTimer);
             me.autoTimer = null;
@@ -690,6 +691,9 @@ Ext.define('Rd.view.common.vcList', {
         if (info && !info.destroyed) {
             info.setHidden(!me.autoSecs);
             info.setHtml(me.autoSecs ? 'Auto reload: ' + (me.autoSecs < 60 ? me.autoSecs + 's' : (me.autoSecs / 60) + ' min') : '');
+        }
+        if (btn && !btn.destroyed) {
+            btn.toggleCls('rd-on', !!me.autoSecs);
         }
     },
 

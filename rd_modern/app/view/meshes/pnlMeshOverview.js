@@ -58,10 +58,18 @@ Ext.define('Rd.view.meshes.pnlMeshOverview', {
             hidden      : true
         }, {
             xtype       : 'button',
+            reference   : 'autoBtn',
+            cls         : 'rd-iconbtn rd-autobtn',
+            iconCls     : 'x-fa fa-clock',
+            tooltip     : 'Auto reload',
+            arrow       : true
+        }, {
+            xtype       : 'button',
             reference   : 'reloadBtn',
             cls         : 'rd-iconbtn',
             iconCls     : 'x-fa fa-sync-alt',
-            arrow       : true
+            tooltip     : 'Reload',
+            handler     : 'onReload'
         }]
     }, {
         xtype   : 'container',
