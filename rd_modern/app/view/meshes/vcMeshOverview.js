@@ -505,10 +505,10 @@ Ext.define('Rd.view.meshes.vcMeshOverview', {
     // ------------------------------------------------------------ Reload (as on the lists)
 
     setReloadMenu: function () {
-        var me = this, btn = me.lookup('reloadBtn'), opts = [[0, 'Stop auto reload'], [30, 'Every 30 seconds'], [60, 'Every minute'], [300, 'Every 5 minutes']];
+        var me = this, btn = me.lookup('autoBtn'), opts = [[0, 'Off'], [30, 'Every 30 seconds'], [60, 'Every minute'], [300, 'Every 5 minutes']];
         btn.setMenu({
             cls     : 'rd-menu',
-            items   : [{ text: 'Reload now', iconCls: 'x-fa fa-sync-alt', handler: me.onReload, scope: me }, { xtype: 'menuseparator' }].concat(opts.map(function (o) {
+            items   : opts.map(function (o) {
                 return {
                     text    : o[1],
                     group   : 'rdAutoMesh',
@@ -517,13 +517,13 @@ Ext.define('Rd.view.meshes.vcMeshOverview', {
                     checked : (me.autoSecs || 0) === o[0],
                     handler : function () { me.setAutoReload(o[0]); }
                 };
-            }))
+            })
         });
     },
 
     /** Only reloads while the page is on screen (it stays alive when another page is shown). */
     setAutoReload: function (secs) {
-        var me = this, info = me.lookup('autoInfo');
+        var me = this, info = me.lookup('autoInfo'), btn = me.lookup('autoBtn');
         if (me.autoTimer) {
             clearInterval(me.autoTimer);
             me.autoTimer = null;
@@ -537,6 +537,9 @@ Ext.define('Rd.view.meshes.vcMeshOverview', {
         if (info && !info.destroyed) {
             info.setHidden(!me.autoSecs);
             info.setHtml(me.autoSecs ? 'Auto reload: ' + (me.autoSecs < 60 ? me.autoSecs + 's' : (me.autoSecs / 60) + ' min') : '');
+        }
+        if (btn && !btn.destroyed) {
+            btn.toggleCls('rd-on', !!me.autoSecs);
         }
     }
 });

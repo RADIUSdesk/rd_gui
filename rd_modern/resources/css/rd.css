@@ -497,6 +497,10 @@ a.rd-btn:hover, span.rd-btn:hover { background:var(--surface-2); }
 .rd-autoinfo { font-size:12px; color:var(--fg-3); padding:0 6px; white-space:nowrap; }
 .rd-iconbtn.x-button.x-has-arrow { width:auto; padding:0 6px; }
 .rd-iconbtn.x-button .x-arrow-el { color:var(--fg-3); }
+.rd-autobtn.x-button.x-has-arrow { padding:0 4px; margin-right:-4px; }
+.rd-autobtn.x-button .x-icon-el { font-size:14px; color:var(--fg-3); }
+.rd-autobtn.x-button .x-arrow-el { margin-left:2px; }
+.rd-autobtn.rd-on.x-button .x-icon-el, .rd-autobtn.rd-on.x-button .x-arrow-el { color:var(--accent); }
 .x-menu .x-menuitem .x-icon-el { color:var(--fg-3); }
 .x-menu .x-menuseparator { border-color:var(--line) !important; background:var(--line); }
 /* Dialogs built with xtype:'dialog' */
