@@ -293,7 +293,7 @@ Ext.define('Rd.view.devices.vcDevice', {
 
     // ------------------------------------------------------------ Save
 
-    /** The params of Classic's forms; dates as m/d/Y. always_active also clears the dates. */
+    /** The params of Classic's forms; dates as m/d/Y. With always_active the backend clears the dates. */
     collect: function () {
         var me = this, p = {}, prof = me.selectedProfile(), mdy = function (d) { return d ? Ext.Date.format(d, 'm/d/Y') : ''; };
         p.permanent_user_id = me.lookup('owner').getValue();
@@ -302,11 +302,7 @@ Ext.define('Rd.view.devices.vcDevice', {
         if (prof && prof.get('data_cap_in_profile')) { p.data_cap_type = me.lookup('dataCap').getValue(); }
         if (prof && prof.get('time_cap_in_profile')) { p.time_cap_type = me.lookup('timeCap').getValue(); }
         if (me.lookup('alwaysActive').getValue()) {
-            p.always_active = 'always_active';
-            if (me.deviceId) {
-                p.from_date = '';
-                p.to_date   = '';
-            }
+            p.always_active = 'always_active';     // edit-basic-info clears the dates (rd_cake5 backend-round)
         } else {
             p.from_date = mdy(me.lookup('fromDate').getValue());
             p.to_date   = mdy(me.lookup('toDate').getValue());

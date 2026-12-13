@@ -1,8 +1,7 @@
 /**
  * Every node of every mesh in the cloud (node-lists/index.json, as the Classic grid). The
- * backend puts online nodes first after sorting the page, and that step reverses the order
- * within online and within offline (Hash::sort on equal keys): the direction is sent the
- * other way round so each group comes back in the order asked for.
+ * backend puts online nodes first after sorting the page; that step is stable, so each group
+ * keeps the order asked for (sort and dir as sent).
  */
 Ext.define('Rd.store.sMeshNodeLists', {
     extend      : 'Ext.data.Store',
@@ -21,14 +20,7 @@ Ext.define('Rd.store.sMeshNodeLists', {
             messageProperty : 'message',
             totalProperty   : 'totalCount'
         },
-        simpleSortMode  : true,
-        directionParam  : 'rd_dir'      // Ignored by the backend; "dir" is set in beforeload
-    },
-    listeners: {
-        beforeload: function (store) {
-            var s = store.getSorters().first();
-            store.getProxy().setExtraParam('dir', s && s.getDirection() === 'DESC' ? 'ASC' : 'DESC');
-        }
+        simpleSortMode  : true
     },
     autoLoad: false
 });

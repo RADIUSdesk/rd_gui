@@ -124,7 +124,7 @@ Ext.define('Rd.view.meshes.vcMeshOverview', {
             nodes[d.id] = {
                 id      : d.id,
                 name    : d.name || ('Node ' + d.id),
-                hardware: d.hardware,
+                hardware: d.hardware_name || d.hardware,   // name (backend-round), id from older backends
                 gateway : d.gateway && d.gateway !== 'none' ? d.gateway : null,
                 state   : d.color === 'green' ? 'up' : d.color === 'orange' ? 'down' : 'never',
                 seen    : d.last_contact_human,
