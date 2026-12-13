@@ -9,8 +9,8 @@
  *     "@suffix" when the owner's realm adds its suffix to devices), description,
  *     permanent_user_id (the realm comes from the owner), profile_id, data_cap_type /
  *     time_cap_type, active, always_active or from_date / to_date (m/d/Y).
- *   - edit-basic-info takes the same, without name and active. always_active only removes the
- *     dates from radcheck (the devices table keeps them).
+ *   - edit-basic-info takes the same, without name and active. always_active clears the dates
+ *     (table and radcheck); a new owner in another realm moves the device to that realm.
  *   - enable-disable: rb (enable | disable) plus "<id>": id per device.
  * Shared list plumbing (rights, lookups, routing helpers, CSV) is in Rd.controller.cList.
  */
