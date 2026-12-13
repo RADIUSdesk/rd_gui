@@ -1,6 +1,7 @@
 /**
  * An AP profile as ap-profiles/index.json sends it: id, name, AP counts (ap_count, aps_up,
- * aps_down) and rights. The backend's last_contact_state for a profile is always 'never'.
+ * aps_down) and rights. (Since rd_cake5 backend-round it also sends last_contact_in_words and
+ * last_contact_state from the profile's APs; the list doesn't show them.)
  */
 Ext.define('Rd.model.mApProfile', {
     extend: 'Ext.data.Model',
